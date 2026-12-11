@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { bwps, bwpsHeartRatePoints, bwpsTemperaturePoints, interpretTft, jta, levothyroxineStart, methimazoleStart, tirads, tiradsLevel, tiradsPoints, type TiradsInput } from './thyroid';
 import { assessGlucocorticoidExposure, fromPrednisoneEquivalent, interpretCosyntropin, interpretRecoveryCortisol, toPrednisoneEquivalent, triageIncidentaloma, STEROIDS } from './adrenal';
 import { caCrClearanceRatio, correctedCalcium, interpretCaCrRatio, interpretCaPth, phptSurgeryIndications } from './calcium';
-import { adrogueMadias, correctionLimits, freeWaterDeficit, furstRatio, predictedSodiumChange, totalBodyWater, volumeForRise, INFUSATES } from './sodium';
+import { adrogueMadias, correctionLimits, freeWaterDeficit, furstRatio, predictedSodiumChange, salineWaterRetained, totalBodyWater, trackCorrection, volumeForRise, waterBalance, INFUSATES } from './sodium';
 import { hypoglycemiaLevel, interpretHypoPanel, type HypoPanelInput } from './hypoglycemia';
 import { ANALYTES, fromSi, toSi } from './units';
 
@@ -176,6 +176,70 @@ describe('sodium', () => {
     expect(freeWaterDeficit(154, 35)).toBeCloseTo(3.5, 6);
     expect(freeWaterDeficit(130, 35)).toBe(0);
     expect(furstRatio(120, 40, 125).advice).toMatch(/will not work/);
+  });
+});
+
+describe('water balance and correction tracking', () => {
+  it('solute sets the ceiling on urine volume (Berl 2008)', () => {
+    // Typical diet, no ADH: 900 mOsm / 50 = 18 L — 3 L of intake is easily cleared.
+    const healthy = waterBalance({ solute: 900, urineOsm: 50, adhFixed: false, intakeL: 3, serumNa: 140, tbw: 30 });
+    expect(healthy.capacityL).toBeCloseTo(18, 6);
+    expect(healthy.netL).toBeCloseTo(0, 6);
+    expect(healthy.naAfter).toBeCloseTo(140, 6);
+    // Tea and toast: 250 mOsm / 50 = 5 L; 6 L intake leaves 0.5 L retained.
+    const tea = waterBalance({ solute: 250, urineOsm: 50, adhFixed: false, intakeL: 6, serumNa: 135, tbw: 30 });
+    expect(tea.capacityL).toBeCloseTo(5, 6);
+    expect(tea.netL).toBeCloseTo(0.5, 6);
+    expect(tea.naAfter).toBeLessThan(135);
+  });
+  it('SIAD: urine volume is fixed by solute ÷ urine osmolality; urea adds urine', () => {
+    const siad = waterBalance({ solute: 900, urineOsm: 500, adhFixed: true, intakeL: 3, serumNa: 128, tbw: 30 });
+    expect(siad.urineL).toBeCloseTo(1.8, 6);
+    expect(siad.netL).toBeCloseTo(0.7, 6);
+    const urea = waterBalance({ solute: 1400, urineOsm: 500, adhFixed: true, intakeL: 3, serumNa: 128, tbw: 30 });
+    expect(urea.urineL).toBeCloseTo(2.8, 6);
+    expect(urea.naAfter).toBeGreaterThan(128);
+  });
+  it('0.9% saline retains free water once urine osmolality exceeds 308', () => {
+    expect(salineWaterRetained(616)).toBeCloseTo(0.5, 6);
+    expect(salineWaterRetained(308)).toBeCloseTo(0, 6);
+    expect(salineWaterRetained(200)).toBeLessThan(0);
+  });
+  it('standard risk: 10 in 24 h, 18 in 48 h', () => {
+    expect(trackCorrection(110, [{ h: 6, na: 115 }], false).status).toBe('ok');
+    expect(trackCorrection(110, [{ h: 12, na: 118 }], false).status).toBe('watch');
+    expect(trackCorrection(110, [{ h: 20, na: 121 }], false).status).toBe('over');
+    expect(trackCorrection(110, [{ h: 24, na: 118 }, { h: 40, na: 126 }], false).status).toBe('watch');
+    expect(trackCorrection(110, [{ h: 24, na: 118 }, { h: 40, na: 129 }], false).status).toBe('over');
+    expect(trackCorrection(110, [{ h: 24, na: 112 }], false).status).toBe('slow');
+    expect(trackCorrection(110, [{ h: 6, na: 108 }], false).status).toBe('falling');
+  });
+  it('high risk: 8 in any 24-h window', () => {
+    expect(trackCorrection(106, [{ h: 10, na: 112 }], true).status).toBe('watch');
+    expect(trackCorrection(106, [{ h: 20, na: 115 }], true).status).toBe('over');
+    // 6 by 24 h is fine, but +9 between hours 24 and 40 breaches the window rule.
+    expect(trackCorrection(106, [{ h: 24, na: 112 }, { h: 40, na: 121 }], true).status).toBe('over');
+  });
+  it('projects the 24-h rise from the average rate', () => {
+    const t = trackCorrection(110, [{ h: 6, na: 114 }], false);
+    expect(t.projected24).toBeCloseTo(16, 6);
+    expect(trackCorrection(110, [{ h: 30, na: 118 }], false).projected24).toBeNull();
+  });
+  it('never throws and flags any breach', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 100, max: 130 }),
+        fc.array(fc.record({ h: fc.integer({ min: 1, max: 48 }), na: fc.integer({ min: 95, max: 150 }) }), { maxLength: 8 }),
+        fc.boolean(),
+        (base, pts, high) => {
+          const t = trackCorrection(base, pts, high);
+          expect(['ok', 'slow', 'watch', 'over', 'falling']).toContain(t.status);
+          const day = high ? 8 : 10;
+          const breach = pts.some((p) => p.na - base > (p.h <= 24 ? day : high ? 16 : 18));
+          if (breach) expect(t.status).toBe('over');
+        },
+      ),
+    );
   });
 });
 

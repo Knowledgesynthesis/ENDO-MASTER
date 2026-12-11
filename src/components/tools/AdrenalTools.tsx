@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { LabMap, type Zone } from '../viz/LabMap';
 import { assessGlucocorticoidExposure, COSYNTROPIN_CUTOFFS, CORTISOL_NMOL_PER_UGDL, fromPrednisoneEquivalent, interpretCosyntropin, interpretRecoveryCortisol, STEROIDS, toPrednisoneEquivalent, triageIncidentaloma, type CortisolAssay, type Steroid } from '../../lib/clinical/adrenal';
 import { BulletList, Card, Cite, cx, fmt, NumberField, ResultBox, Segmented, Toggle } from '../ui/primitives';
 
@@ -189,53 +190,78 @@ export function RecoveryCortisolTool() {
   );
 }
 
+const INCIDENTALOMA_ZONES: Record<string, Zone> = {
+  benign: { label: 'Benign — stop imaging', fill: 'rgba(16,185,129,0.3)' },
+  indeterminate: { label: 'Indeterminate — MDT', fill: 'rgba(245,158,11,0.3)' },
+  high: { label: 'High risk — surgery usual', fill: 'rgba(244,63,94,0.32)' },
+};
+
 export function IncidentalomaTool() {
   const [hu, setHu] = useState<number | null>(28);
   const [size, setSize] = useState<number | null>(4.6);
   const [homog, setHomog] = useState(false);
+  const classify = useCallback((x: number, y: number) => triageIncidentaloma({ unenhancedHu: y, sizeCm: x, homogeneous: homog }).risk, [homog]);
   const r = size == null ? null : triageIncidentaloma({ unenhancedHu: hu, sizeCm: size, homogeneous: homog });
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <Card title="Question 1 — is it malignant? (imaging)">
-        <div className="grid grid-cols-2 gap-3">
-          <NumberField label="Unenhanced CT density" value={hu} onChange={setHu} unit="HU" />
-          <NumberField label="Largest diameter" value={size} onChange={setSize} unit="cm" />
-          <div className="col-span-2">
-            <Toggle label="Homogeneous" checked={homog} onChange={setHomog} />
-          </div>
-        </div>
-        {r && (
-          <div className="mt-4">
-            <ResultBox tone={r.risk === 'benign' ? 'ok' : r.risk === 'high' ? 'danger' : 'warn'} title={r.risk === 'benign' ? 'Benign' : r.risk === 'high' ? 'High malignancy risk' : 'Indeterminate'}>
-              <p>{r.imaging}</p>
-            </ResultBox>
-          </div>
-        )}
-      </Card>
-      <Card title="Question 2 — is it functioning? (everyone)">
-        <BulletList
-          items={[
-            <>
-              <strong>1-mg overnight dexamethasone test</strong>: cortisol ≤ 1.8 µg/dL (50 nmol/L) excludes autonomous secretion; &gt; 1.8 without overt Cushing features = mild autonomous cortisol secretion (MACS).
-            </>,
-            <>
-              <strong>Plasma or urine metanephrines</strong>.
-            </>,
-            <>
-              <strong>Aldosterone + renin</strong> if hypertension or hypokalaemia.
-            </>,
-            <>
-              <strong>Sex hormones / steroid precursors</strong> if imaging or clinical features suggest adrenocortical carcinoma.
-            </>,
-            <>
-              <strong>MACS</strong>: screen for hypertension, type 2 diabetes, dyslipidaemia and osteoporosis; consider adrenalectomy individually when comorbidities are present.
-            </>,
-          ]}
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="card">
+        <h3 className="mb-2 text-base font-semibold text-slate-900 dark:text-white">Question 1 — is it malignant? (unenhanced CT)</h3>
+        <LabMap
+          title="Size versus unenhanced CT density"
+          xLabel="Largest diameter (cm)"
+          yLabel="Unenhanced density (HU)"
+          xDomain={[0.5, 10]}
+          yDomain={[-20, 60]}
+          xTicks={[1, 2, 3, 4, 6, 8, 10]}
+          yTicks={[-10, 0, 10, 20, 30, 40, 50]}
+          classify={classify}
+          zones={INCIDENTALOMA_ZONES}
+          point={{ x: size ?? 3, y: hu ?? 30 }}
+          onChange={(x, y) => {
+            setSize(Math.round(x * 10) / 10);
+            setHu(Math.round(y));
+          }}
+          refLines={{ x: [4], y: [10, 20] }}
         />
-        <div className="mt-3">
-          <Cite ids={['fassnacht2023']} />
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <NumberField label="Unenhanced density" value={hu} onChange={setHu} unit="HU" />
+          <NumberField label="Largest diameter" value={size} onChange={setSize} unit="cm" step={0.1} />
+          <div className="col-span-2">
+            <Toggle label="Homogeneous" hint="toggle to see the map change" checked={homog} onChange={setHomog} />
+          </div>
         </div>
-      </Card>
+      </div>
+      <div className="space-y-4">
+        {r && (
+          <ResultBox tone={r.risk === 'benign' ? 'ok' : r.risk === 'high' ? 'danger' : 'warn'} title={r.risk === 'benign' ? 'Benign' : r.risk === 'high' ? 'High malignancy risk' : 'Indeterminate'}>
+            <p>{r.imaging}</p>
+          </ResultBox>
+        )}
+        <Card title="Question 2 — is it functioning? (everyone)">
+          <BulletList
+            items={[
+              <>
+                <strong>1-mg overnight dexamethasone test</strong>: cortisol ≤ 1.8 µg/dL (50 nmol/L) excludes autonomous secretion; &gt; 1.8 without overt Cushing features = mild autonomous cortisol secretion (MACS).
+              </>,
+              <>
+                <strong>Plasma or urine metanephrines</strong>.
+              </>,
+              <>
+                <strong>Aldosterone + renin</strong> if hypertension or hypokalaemia.
+              </>,
+              <>
+                <strong>Sex hormones / steroid precursors</strong> if imaging or clinical features suggest adrenocortical carcinoma.
+              </>,
+              <>
+                <strong>MACS</strong>: screen for hypertension, type 2 diabetes, dyslipidaemia and osteoporosis; consider adrenalectomy individually when comorbidities are present.
+              </>,
+            ]}
+          />
+          <div className="mt-3">
+            <Cite ids={['fassnacht2023']} />
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

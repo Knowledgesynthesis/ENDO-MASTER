@@ -87,3 +87,109 @@ export function furstRatio(urineNa: number, urineK: number, serumNa: number): { 
   else advice = 'Restrict to ~1 L/day.';
   return { ratio, advice };
 }
+
+/* ------------------------------------------------------------------ */
+/* Water excretion capacity (Berl 2008)                                 */
+/* ------------------------------------------------------------------ */
+
+export interface WaterBalanceInput {
+  /** Daily solute excretion (≈ intake), mOsm/day. */
+  solute: number;
+  /** Lowest urine osmolality the kidney reaches (no ADH ≈ 50) or the fixed value in SIAD, mOsm/kg. */
+  urineOsm: number;
+  /** True when ADH holds urine osmolality fixed (SIAD); false when the kidney can dilute freely. */
+  adhFixed: boolean;
+  /** Fluid intake, L/day. */
+  intakeL: number;
+  /** Net insensible loss (skin and lungs minus metabolic water), L/day. */
+  insensibleL?: number;
+  serumNa: number;
+  tbw: number;
+}
+
+export interface WaterBalance {
+  /** Most urine the solute load allows, L/day. */
+  capacityL: number;
+  /** Urine actually passed, L/day. */
+  urineL: number;
+  /** Water retained (+) or lost (−), L/day. */
+  netL: number;
+  /** Serum Na after one day at this balance (no change in body solute). */
+  naAfter: number;
+}
+
+/**
+ * Urine volume = solute excreted ÷ urine osmolality. Without ADH the kidney can dilute to ~50 mOsm/kg,
+ * so the ceiling is solute/50; with ADH fixed (SIAD) every day's urine volume is solute/U-osm.
+ */
+export function waterBalance(i: WaterBalanceInput): WaterBalance {
+  const insensible = i.insensibleL ?? 0.5;
+  const osm = Math.max(1, i.urineOsm);
+  const capacityL = Math.max(0, i.solute) / osm;
+  const urineL = i.adhFixed ? capacityL : Math.min(capacityL, Math.max(0, i.intakeL - insensible));
+  const netL = i.intakeL - insensible - urineL;
+  const naAfter = (i.serumNa * i.tbw) / Math.max(1, i.tbw + netL);
+  return { capacityL, urineL, netL, naAfter };
+}
+
+/** Free water retained from 1 L of 0.9% saline (308 mOsm) when urine osmolality is fixed. */
+export function salineWaterRetained(urineOsm: number): number {
+  return 1 - 308 / Math.max(1, urineOsm);
+}
+
+/* ------------------------------------------------------------------ */
+/* Correction tracker                                                   */
+/* ------------------------------------------------------------------ */
+
+export interface NaPoint {
+  h: number;
+  na: number;
+}
+
+export type CorrectionStatus = 'ok' | 'slow' | 'watch' | 'over' | 'falling';
+
+export interface CorrectionTrack {
+  /** Latest Na minus baseline. */
+  rise: number;
+  /** Ceiling (rise from baseline) at the latest time point. */
+  ceiling: number;
+  /** Largest rise inside any 24-h window. */
+  maxWindowRise: number;
+  /** Rise at 24 h if the current average rate continued (only before 24 h). */
+  projected24: number | null;
+  status: CorrectionStatus;
+}
+
+/**
+ * Standard risk: ≤ 10 mmol/L in the first 24 h and ≤ 18 in 48 h.
+ * High ODS risk: ≤ 8 mmol/L in any 24-h window (so ≤ 16 in 48 h).
+ * "watch" fires within 2 mmol/L of the ceiling; "slow" when the rise is below 4 at ≥ 24 h.
+ */
+export function trackCorrection(baseline: number, points: NaPoint[], highRisk: boolean): CorrectionTrack {
+  const pts = [{ h: 0, na: baseline }, ...points.filter((p) => p.h > 0 && Number.isFinite(p.na))].sort((a, b) => a.h - b.h);
+  const last = pts[pts.length - 1];
+  const day = highRisk ? 8 : 10;
+  const ceilingAt = (h: number) => (h <= 24 ? day : highRisk ? 16 : 18);
+  let maxWindowRise = 0;
+  let windowBreach = false;
+  for (let j = 1; j < pts.length; j++) {
+    for (let i = 0; i < j; i++) {
+      if (pts[j].h - pts[i].h <= 24 + 1e-9) {
+        const r = pts[j].na - pts[i].na;
+        if (r > maxWindowRise) maxWindowRise = r;
+        if (highRisk && r > day) windowBreach = true;
+      }
+    }
+    if (pts[j].na - baseline > ceilingAt(pts[j].h)) windowBreach = true;
+  }
+  const rise = last.na - baseline;
+  const ceiling = ceilingAt(last.h);
+  const projected24 = last.h > 0 && last.h < 24 ? (rise / last.h) * 24 : null;
+  let status: CorrectionStatus;
+  if (windowBreach) status = 'over';
+  else if (rise < 0) status = 'falling';
+  else if (rise >= ceiling - 2 || (highRisk && maxWindowRise >= day - 2)) status = 'watch';
+  else if (last.h >= 24 && rise < 4) status = 'slow';
+  else status = 'ok';
+  return { rise, ceiling, maxWindowRise, projected24, status };
+}

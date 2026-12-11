@@ -346,4 +346,70 @@ export const CUSHING_TREE: Tree = {
   },
 };
 
-export const TREES: Tree[] = [HYPONATREMIA_TREE, HYPERCALCEMIA_TREE, THYROTOXICOSIS_TREE, POLYURIA_TREE, CUSHING_TREE];
+export const HYPO_TREATMENT_TREE: Tree = {
+  id: 'hypo-treatment',
+  title: 'Hypoglycaemia in diabetes: treat the episode',
+  root: 'glucose',
+  refs: ['ada2026s6', 'mccall2023'],
+  nodes: {
+    glucose: {
+      kind: 'question',
+      prompt: 'Glucose below 70 mg/dL (3.9 mmol/L), or symptoms you cannot check?',
+      help: 'If no meter is to hand and symptoms fit, treat first.',
+      options: [
+        { label: 'Yes', next: 'swallow' },
+        { label: 'No — 70 mg/dL or above', next: 'notHypo' },
+      ],
+    },
+    notHypo: { kind: 'result', tone: 'neutral', title: 'Not hypoglycaemia', body: 'Symptoms at normal glucose can follow a rapid fall from high levels or come from another cause. Recheck if they persist.' },
+    swallow: {
+      kind: 'question',
+      prompt: 'Awake and able to swallow safely?',
+      options: [
+        { label: 'Yes', next: 'oral' },
+        { label: 'No — drowsy, seizing or unconscious', next: 'where' },
+      ],
+    },
+    oral: {
+      kind: 'question',
+      prompt: 'Give 15–20 g of glucose (tablets, gel, sugary drink). Glucose 15 minutes later?',
+      help: 'Pure glucose works fastest. Fat (chocolate) slows absorption; protein does not prevent recurrence.',
+      options: [
+        { label: 'Still below 70 mg/dL', next: 'repeat' },
+        { label: '70 mg/dL or above', next: 'recovered' },
+      ],
+    },
+    repeat: { kind: 'result', tone: 'warn', title: 'Repeat 15–20 g and recheck in 15 minutes', body: 'Keep cycling until glucose is 70 mg/dL or above. If the person tires or can no longer swallow, switch to glucagon or IV glucose.' },
+    recovered: {
+      kind: 'result',
+      tone: 'ok',
+      title: 'Recovered — now stop it recurring',
+      body: 'Eat a meal or snack to restore glycogen. Then ask why: missed meal, exercise, alcohol, dose error, kidney decline, new drug.',
+      next: ['Sulfonylurea or long-acting insulin: hypoglycaemia can recur for hours — observe, and admit after a sulfonylurea overdose', 'Record it: one level 3 event or unexplained level 2 events mean the regimen needs review'],
+    },
+    where: {
+      kind: 'question',
+      prompt: 'Where is the patient?',
+      options: [
+        { label: 'Community, no IV access', next: 'glucagon' },
+        { label: 'Hospital or ambulance with IV access', next: 'iv' },
+      ],
+    },
+    glucagon: {
+      kind: 'result',
+      tone: 'danger',
+      title: 'Glucagon now, then call for help',
+      body: 'Nasal glucagon 3 mg, ready-to-use glucagon 1 mg SC/IM or dasiglucagon 0.6 mg SC — ready-to-use forms are preferred over reconstitution kits. Recovery position; expect nausea or vomiting.',
+      next: ['Give oral carbohydrate once awake and able to swallow', 'Glucagon works poorly when glycogen is depleted (alcohol, starvation)'],
+    },
+    iv: {
+      kind: 'result',
+      tone: 'danger',
+      title: 'IV glucose',
+      body: 'About 15–25 g, e.g. 10% dextrose 150–250 mL over 10–15 minutes (gentler on veins than 50%); recheck at 10–15 minutes and repeat if still low.',
+      next: ['Then oral carbohydrate, or a 10% dextrose infusion if the patient cannot eat', 'Find the cause before the next insulin dose; do not omit basal insulin in type 1 diabetes'],
+    },
+  },
+};
+
+export const TREES: Tree[] = [HYPONATREMIA_TREE, HYPERCALCEMIA_TREE, THYROTOXICOSIS_TREE, POLYURIA_TREE, CUSHING_TREE, HYPO_TREATMENT_TREE];

@@ -176,7 +176,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Hyponatraemia without osmotic demyelination, polyuria with copeptin, apoplexy, checkpoint-inhibitor and prolactin traps.',
     minutes: 30,
     accent: 'cyan',
-    refs: ['spasovski2014', 'verbalis2013', 'salsa2021', 'arima2022', 'timper2015', 'fenske2018', 'refardt2023', 'rajasekaran2011', 'husebye2022', 'petersenn2023', 'fleseriu2016'],
+    refs: ['spasovski2014', 'verbalis2013', 'salsa2021', 'ayus2025', 'berl2008', 'refardt2023sglt2', 'arima2022', 'timper2015', 'fenske2018', 'refardt2023', 'rajasekaran2011', 'baldeweg2016', 'biagetti2026', 'biagetti2025', 'husebye2022', 'petersenn2023', 'karavitaki2006', 'fleseriu2016'],
     sections: [
       { id: 'hyponatremia', title: 'Hyponatraemia: the approach' },
       { id: 'correction', title: 'Correct it safely' },
@@ -196,7 +196,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Treat episodes fast, prevent recurrence, and work up hypoglycaemia in people without diabetes.',
     minutes: 15,
     accent: 'emerald',
-    refs: ['ada2026s6', 'mccall2023', 'cryer2009'],
+    refs: ['ada2026s6', 'mccall2023', 'cryer2009', 'ada2026s16'],
     sections: [
       { id: 'levels', title: 'Levels and the body’s defences' },
       { id: 'treat', title: 'Treat an episode' },
@@ -213,7 +213,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Acid–base in four steps, osmolality, and the assay artefacts that fool clinicians.',
     minutes: 15,
     accent: 'slate',
-    refs: ['mehta2008', 'winters1967', 'hillier1999', 'kenny2021', 'li2017'],
+    refs: ['mehta2008', 'winters1967', 'hillier1999', 'kraut2018', 'kenny2021', 'li2017'],
     sections: [
       { id: 'acidbase', title: 'Acid–base in four steps' },
       { id: 'osm', title: 'Osmolality and the osmolar gap' },
