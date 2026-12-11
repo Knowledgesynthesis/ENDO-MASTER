@@ -1,167 +1,577 @@
-import { CaseStudy } from '../types'
+import type { ClinicalCase } from './types';
 
-export const cases: CaseStudy[] = [
+/** Time-stepped cases: decide at each stage, then see the consequence and the evidence. */
+export const CASES: ClinicalCase[] = [
   {
-    id: 'case-1',
-    title: 'Case 1: Altered Mental Status with Hyperglycemia',
-    presentation: `A 68-year-old woman is brought to the ED by her daughter. Over the past week, she has been increasingly confused and lethargic. She has type 2 diabetes managed with metformin.
-
-Vitals: BP 90/60, HR 110, RR 28, Temp 37.2°C, O2 sat 98% on RA
-
-Physical Exam: Lethargic but arousable. Mucous membranes dry. Kussmaul respirations noted. Fruity odor on breath. No focal neurologic deficits.`,
-    labs: {
-      'Glucose': '520 mg/dL',
-      'Na': '132 mEq/L',
-      'K': '5.2 mEq/L',
-      'Cl': '95 mEq/L',
-      'HCO3': '10 mEq/L',
-      'BUN': '28 mg/dL',
-      'Cr': '1.4 mg/dL',
-      'pH': '7.15',
-      'Anion gap': '27',
-      'Serum ketones': 'Positive',
-      'Urine ketones': 'Positive'
-    },
-    questions: [
+    id: 'dka-potassium',
+    title: 'DKA with a potassium trap',
+    module: 'dka',
+    level: 'core',
+    summary: '24-year-old with type 1 diabetes, 2 days of vomiting and missed insulin. The first lab result changes the order of everything.',
+    stages: [
       {
-        question: 'What is the most likely diagnosis?',
-        options: [
-          'Diabetic ketoacidosis (DKA)',
-          'Hyperosmolar hyperglycemic state (HHS)',
-          'Sepsis with hyperglycemia',
-          'Lactic acidosis'
+        time: '0 h — ED',
+        narrative: 'Kussmaul breathing, dry mucosa, HR 122, BP 104/66. Weight 70 kg. IV access obtained.',
+        data: [
+          { label: 'Glucose', value: '512 mg/dL (28.4 mmol/L)', flag: 'high' },
+          { label: 'pH / HCO₃⁻', value: '7.09 / 8 mmol/L', flag: 'critical' },
+          { label: 'β-OHB', value: '6.4 mmol/L', flag: 'critical' },
+          { label: 'K⁺', value: '3.1 mmol/L', flag: 'low' },
+          { label: 'Na⁺ / Cl⁻', value: '131 / 96 mmol/L' },
+          { label: 'Creatinine', value: '1.6 mg/dL', flag: 'high' },
         ],
-        correctAnswer: 0,
-        explanation: 'This is DKA. Key features: hyperglycemia (520), anion gap metabolic acidosis (AG 27, pH 7.15, HCO3 10), and positive ketones. The Kussmaul respirations and fruity breath odor are classic. Although glucose is elevated, it is not high enough for HHS (typically >600), and the presence of ketones and severe acidosis point to DKA.'
+        question: 'What do you do in the first 30 minutes?',
+        options: [
+          { text: 'Start insulin 0.1 U/kg/h (7 U/h) with fluids and add KCl', correct: false, feedback: 'Insulin at K⁺ 3.1 drives potassium into cells — risk of arrhythmia and respiratory muscle weakness. Insulin waits until K⁺ ≥ 3.5.' },
+          { text: 'Balanced crystalloid ~1 L in the first hour with KCl ~10 mmol/h; hold insulin until K⁺ ≥ 3.5', correct: true, feedback: 'Correct. Fluids alone start lowering glucose and improve renal perfusion while K⁺ is replaced. Severe DKA (HCO₃⁻ < 10, β-OHB > 6) → ICU.' },
+          { text: 'Sodium bicarbonate for pH 7.09', correct: false, feedback: 'Bicarbonate is considered only below pH 7.0 — and it lowers K⁺ further.' },
+          { text: 'Insulin bolus 7 U IV now, infusion later', correct: false, feedback: 'A bolus is only for delayed IV access, and K⁺ is too low for any insulin.' },
+        ],
+        teaching: 'Total-body K⁺ deficit is 3–6 mmol/kg in DKA. A low K⁺ at presentation (5–10% of patients) signals a huge deficit.',
       },
       {
-        question: 'What is the FIRST laboratory value you must check before starting insulin?',
-        options: [
-          'Blood glucose',
-          'Serum potassium',
-          'Serum phosphate',
-          'Arterial pH'
+        time: '2 h',
+        narrative: 'Two litres in, 20 mmol KCl given. Repeat bloods.',
+        data: [
+          { label: 'Glucose', value: '430 mg/dL', flag: 'high' },
+          { label: 'pH', value: '7.12', flag: 'critical' },
+          { label: 'K⁺', value: '3.7 mmol/L' },
         ],
-        correctAnswer: 1,
-        explanation: 'Potassium must be checked before starting insulin. Insulin drives K+ into cells, which can cause life-threatening hypokalemia and cardiac arrhythmias. In this case, K+ is 5.2, which is safe to start insulin with K+ supplementation. If K+ were <3.3, you would need to replace potassium BEFORE starting insulin.'
+        question: 'K⁺ is now 3.7 mmol/L. Next step?',
+        options: [
+          { text: 'Start fixed-rate insulin 0.1 U/kg/h (7 U/h) and keep 20–30 mmol K⁺ per litre, target K⁺ 4–5', correct: true, feedback: 'Correct. Check K⁺ 2 h after starting insulin, then every 4 h. Consider early basal insulin (0.15–0.3 U/kg SC) to prevent rebound.' },
+          { text: 'Start insulin and stop potassium now that K⁺ is normal', correct: false, feedback: 'Insulin will push K⁺ down again; hypokalaemia develops in ~55% of treated DKA.' },
+          { text: 'Keep holding insulin until K⁺ > 4.5', correct: false, feedback: 'Unnecessary delay; the threshold is 3.5 mmol/L.' },
+          { text: 'Give 0.14 U/kg/h without potassium', correct: false, feedback: 'No benefit from higher rates; potassium must continue.' },
+        ],
       },
       {
-        question: 'The patient is started on IV insulin and fluids. When should you add dextrose to the IV fluids?',
-        options: [
-          'Immediately',
-          'When glucose drops below 250 mg/dL',
-          'When the anion gap closes',
-          'When the patient can eat'
+        time: '8 h',
+        narrative: 'Improving. Insulin 7 U/h, crystalloid with 20 mmol/L KCl.',
+        data: [
+          { label: 'Glucose', value: '232 mg/dL' },
+          { label: 'pH / HCO₃⁻', value: '7.22 / 13 mmol/L', flag: 'low' },
+          { label: 'β-OHB', value: '3.1 mmol/L', flag: 'high' },
+          { label: 'K⁺', value: '4.1 mmol/L' },
         ],
-        correctAnswer: 1,
-        explanation: 'Add dextrose when glucose drops to 200-250 mg/dL. This allows continued insulin administration to clear ketones while preventing hypoglycemia. Remember: DKA resolution requires closure of anion gap and normalization of pH/bicarb, NOT just normalization of glucose. Stopping insulin when glucose normalizes can lead to rebound DKA.'
-      }
-    ]
+        question: 'Glucose is 232 mg/dL but ketones remain. What changes?',
+        options: [
+          { text: 'Stop insulin — glucose is nearly normal', correct: false, feedback: 'Ketogenesis restarts within an hour. Glucose normalises long before ketones clear.' },
+          { text: 'Add 5–10% dextrose and reduce insulin to 0.05 U/kg/h; continue until resolution', correct: true, feedback: 'Correct. Dextrose lets insulin keep suppressing ketogenesis without hypoglycaemia (which affects 16–28% of treated patients).' },
+          { text: 'Switch to subcutaneous insulin now', correct: false, feedback: 'Not resolved yet: β-OHB 3.1, pH 7.22.' },
+          { text: 'Continue unchanged', correct: false, feedback: 'Glucose will keep falling — hypoglycaemia risk.' },
+        ],
+      },
+      {
+        time: '16 h',
+        narrative: 'Alert, hungry, asking to eat.',
+        data: [
+          { label: 'Glucose', value: '168 mg/dL' },
+          { label: 'pH / HCO₃⁻', value: '7.31 / 16 mmol/L' },
+          { label: 'β-OHB', value: '0.5 mmol/L' },
+          { label: 'Anion gap', value: '14' },
+          { label: 'Urine ketones', value: '2+' },
+        ],
+        question: 'Is the DKA resolved, and what next?',
+        options: [
+          { text: 'Not resolved — HCO₃⁻ is below 18', correct: false, feedback: 'pH ≥ 7.3 OR HCO₃⁻ ≥ 18 suffices; low bicarbonate here is hyperchloraemia from saline.' },
+          { text: 'Resolved — restart usual basal insulin 1–2 h before stopping the infusion; eat with rapid-acting insulin', correct: true, feedback: 'Correct. β-OHB < 0.6 + pH ≥ 7.3 = resolved. Overlap prevents rebound ketosis.' },
+          { text: 'Not resolved — urine ketones are positive', correct: false, feedback: 'Urine ketones (acetoacetate) lag blood β-OHB; they are not a resolution criterion.' },
+          { text: 'Stop the infusion now and give rapid-acting insulin with the meal only', correct: false, feedback: 'No basal cover → recurrence.' },
+        ],
+        teaching: 'Before discharge: find why insulin was missed (access, cost, mental health), sick-day rules with ketone testing, and follow-up within 1–2 weeks.',
+      },
+    ],
+    trend: [
+      { key: 'glu', label: 'Glucose', unit: 'mg/dL', band: [70, 180], values: [512, 430, 232, 168] },
+      { key: 'ph', label: 'pH', unit: '', band: [7.3, 7.45], values: [7.09, 7.12, 7.22, 7.31] },
+      { key: 'bohb', label: 'β-OHB', unit: 'mmol/L', band: [0, 0.6], values: [6.4, null, 3.1, 0.5] },
+      { key: 'k', label: 'K⁺', unit: 'mmol/L', band: [4, 5], values: [3.1, 3.7, 4.1, 4.3] },
+    ],
+    takeaways: [
+      'K⁺ < 3.5 mmol/L: fluids and potassium first, insulin waits.',
+      'Glucose < 250 mg/dL: add dextrose, halve insulin, keep going until ketones clear.',
+      'Resolution = β-OHB < 0.6 + (pH ≥ 7.3 or HCO₃⁻ ≥ 18). Overlap basal insulin 1–2 h.',
+    ],
+    refs: ['dka2024'],
   },
   {
-    id: 'case-2',
-    title: 'Case 2: Fever, Confusion, and Tachycardia',
-    presentation: `A 45-year-old woman with known Graves disease (on methimazole, but recently stopped taking it) presents to the ED with fever, confusion, and palpitations for 1 day. She had a URI one week ago.
-
-Vitals: BP 150/85, HR 155 (irregular), RR 24, Temp 39.8°C, O2 sat 97% on RA
-
-Physical Exam: Agitated and confused. Warm, moist skin. Diffuse goiter. Exophthalmos noted. Tremor present. Tachycardic with irregular rhythm.`,
-    labs: {
-      'TSH': '<0.01 mIU/L',
-      'Free T4': '6.5 ng/dL (elevated)',
-      'Free T3': '18 pg/mL (elevated)',
-      'WBC': '14,000',
-      'Na': '148 mEq/L',
-      'K': '3.2 mEq/L',
-      'Glucose': '165 mg/dL'
-    },
-    questions: [
+    id: 'euglycemic-dka',
+    title: 'Euglycaemic DKA after surgery',
+    module: 'dka',
+    level: 'advanced',
+    summary: '61-year-old with type 2 diabetes on dapagliflozin, two days after bowel surgery. Glucose is almost normal.',
+    stages: [
       {
-        question: 'What is the most likely diagnosis?',
-        options: [
-          'Uncomplicated hyperthyroidism',
-          'Thyroid storm',
-          'Sepsis',
-          'Pheochromocytoma crisis'
+        time: 'Post-op day 2',
+        narrative: 'Nausea, tachypnoea (RR 28), poor oral intake since surgery. Dapagliflozin was taken the morning before surgery.',
+        data: [
+          { label: 'Glucose', value: '168 mg/dL (9.3 mmol/L)' },
+          { label: 'pH / HCO₃⁻', value: '7.21 / 12 mmol/L', flag: 'low' },
+          { label: 'Anion gap', value: '21', flag: 'high' },
+          { label: 'β-OHB', value: '4.6 mmol/L', flag: 'high' },
+          { label: 'Lactate', value: '1.4 mmol/L' },
+          { label: 'K⁺', value: '4.4 mmol/L' },
         ],
-        correctAnswer: 1,
-        explanation: 'This is thyroid storm. Clinical features: fever >38.5°C, tachycardia >140 with atrial fibrillation, CNS dysfunction (agitation/confusion), precipitating factor (infection + medication non-compliance), known Graves disease. Thyroid storm is a clinical diagnosis - labs show severe hyperthyroidism but cannot distinguish storm from uncomplicated thyrotoxicosis.'
+        question: 'Most likely diagnosis?',
+        options: [
+          { text: 'Postoperative lactic acidosis', correct: false, feedback: 'Lactate is normal; β-OHB explains the gap.' },
+          { text: 'Euglycaemic DKA (SGLT2 inhibitor + surgery + starvation)', correct: true, feedback: 'Correct. Known diabetes + β-OHB ≥ 3 + acidosis = DKA, whatever the glucose.' },
+          { text: 'Starvation ketosis', correct: false, feedback: 'Starvation ketosis does not produce pH 7.21 with HCO₃⁻ 12.' },
+          { text: 'Normal postoperative state', correct: false, feedback: 'A high-anion-gap acidosis is never normal.' },
+        ],
       },
       {
-        question: 'What is the FIRST medication that should be administered?',
+        time: '+1 h',
+        narrative: 'Transferred to high-dependency care.',
+        question: 'How do you treat?',
         options: [
-          'Methimazole (antithyroid drug)',
-          'Propranolol (beta-blocker)',
-          'Lugol\'s iodine solution',
-          'Hydrocortisone (steroid)'
+          { text: 'Insulin 0.1 U/kg/h alone', correct: false, feedback: 'Glucose would fall below 70 mg/dL within hours, forcing insulin to stop with ketones still present.' },
+          { text: 'Fluids + insulin + 5–10% dextrose from the start; stop dapagliflozin', correct: true, feedback: 'Correct. Dextrose allows the insulin needed to stop ketogenesis.' },
+          { text: 'Sodium bicarbonate', correct: false, feedback: 'pH 7.21 — no indication.' },
+          { text: 'Dextrose alone, no insulin', correct: false, feedback: 'Dextrose alone does not reliably suppress ketogenesis in insulin deficiency.' },
         ],
-        correctAnswer: 1,
-        explanation: 'Beta-blocker (propranolol) should be given FIRST for immediate symptom control and to block peripheral conversion of T4 to T3. The treatment sequence is: (1) Beta-blocker, (2) Thionamide (methimazole/PTU), (3) Iodine (at least 1 hour AFTER thionamide), (4) Steroids. This order is critical to prevent complications.'
       },
       {
-        question: 'Why must iodine be given AFTER the antithyroid drug?',
-        options: [
-          'To prevent allergic reactions',
-          'To avoid providing substrate for new hormone synthesis',
-          'To reduce the risk of hypothyroidism',
-          'Iodine works better on an empty stomach'
+        time: '12 h',
+        narrative: 'On 10% dextrose and insulin 0.05 U/kg/h.',
+        data: [
+          { label: 'Glucose', value: '150 mg/dL' },
+          { label: 'pH', value: '7.29' },
+          { label: 'β-OHB', value: '1.1 mmol/L', flag: 'high' },
         ],
-        correctAnswer: 1,
-        explanation: 'Iodine must be given at least 1 hour AFTER the thionamide. If given first, iodine provides substrate for the thyroid to make even MORE thyroid hormone (Wolff-Chaikoff effect is overwhelmed in hyperthyroidism). The thionamide blocks new hormone synthesis first, then iodine blocks hormone release from the gland.'
-      }
-    ]
+        question: 'Glucose is normal. What now?',
+        options: [
+          { text: 'Stop insulin — glucose is controlled', correct: false, feedback: 'Ketoacidosis is not resolved (β-OHB 1.1, pH 7.29).' },
+          { text: 'Continue insulin with dextrose until β-OHB < 0.6 and pH ≥ 7.3', correct: true, feedback: 'Correct. Then restart SC insulin; resume the SGLT2 inhibitor only when eating and drinking normally and ketones are normal.' },
+          { text: 'Restart dapagliflozin now to help glucose', correct: false, feedback: 'Restart only after full recovery with normal intake.' },
+          { text: 'Switch to correction-only SC insulin', correct: false, feedback: 'Not resolved; and correction-only insulin leaves no basal cover.' },
+        ],
+        teaching: 'Prevention: hold SGLT2 inhibitors 3–4 days before planned surgery and during acute illness; check ketones in anyone unwell, even with normal glucose.',
+      },
+    ],
+    trend: [
+      { key: 'glu', label: 'Glucose', unit: 'mg/dL', band: [70, 180], values: [168, 152, 150] },
+      { key: 'ph', label: 'pH', unit: '', band: [7.3, 7.45], values: [7.21, 7.23, 7.29] },
+      { key: 'bohb', label: 'β-OHB', unit: 'mmol/L', band: [0, 0.6], values: [4.6, 4.2, 1.1] },
+    ],
+    takeaways: ['Check ketones in any unwell patient on an SGLT2 inhibitor — glucose may be normal.', 'Dextrose + insulin from the start; continue until ketones clear.', 'Hold SGLT2 inhibitors 3–4 days before surgery.'],
+    refs: ['dka2024', 'ada2026s16'],
   },
   {
-    id: 'case-3',
-    title: 'Case 3: Hypotension and Hyponatremia',
-    presentation: `A 55-year-old man presents with 2 weeks of fatigue, weakness, nausea, and weight loss. He has a history of HIV.
-
-Vitals: BP 85/50 (80/45 sitting → standing), HR 105, RR 16, Temp 36.8°C
-
-Physical Exam: Appears ill. Hyperpigmentation noted on palmar creases, buccal mucosa, and old scars. Orthostatic hypotension present.`,
-    labs: {
-      'Na': '128 mEq/L',
-      'K': '5.8 mEq/L',
-      'Glucose': '65 mg/dL',
-      'BUN': '35 mg/dL',
-      'Cr': '1.2 mg/dL',
-      '8 AM Cortisol': '3 mcg/dL (low)',
-      'ACTH': '450 pg/mL (markedly elevated)'
-    },
-    questions: [
+    id: 'hhs-elderly',
+    title: 'HHS: slow is safe',
+    module: 'dka',
+    level: 'core',
+    summary: '79-year-old care-home resident, increasingly drowsy for 3 days. Weight 60 kg, no heart failure.',
+    stages: [
       {
-        question: 'What is the most likely diagnosis?',
-        options: [
-          'Secondary adrenal insufficiency',
-          'Primary adrenal insufficiency (Addison disease)',
-          'SIADH',
-          'Septic shock'
+        time: '0 h',
+        narrative: 'GCS 12, dry, BP 102/60, HR 108.',
+        data: [
+          { label: 'Glucose', value: '1,080 mg/dL (60 mmol/L)', flag: 'critical' },
+          { label: 'Na⁺', value: '150 mmol/L', flag: 'high' },
+          { label: 'Effective osmolality', value: '360 mOsm/kg', flag: 'critical' },
+          { label: 'β-OHB / pH', value: '0.6 mmol/L / 7.36' },
+          { label: 'Creatinine', value: '2.3 mg/dL', flag: 'high' },
         ],
-        correctAnswer: 1,
-        explanation: 'Primary adrenal insufficiency (Addison disease). Key features: hypotension, hyponatremia + hyperkalemia (aldosterone deficiency), hypoglycemia, low cortisol with HIGH ACTH (loss of negative feedback), and hyperpigmentation (high ACTH stimulates melanocytes). HIV patients are at risk for adrenal infection (CMV, MAC, TB) causing adrenal destruction.'
+        question: 'Diagnosis and first step?',
+        options: [
+          { text: 'DKA — insulin 0.1 U/kg/h now', correct: false, feedback: 'No significant ketoacidosis. Rapid insulin in HHS drops osmolality too fast.' },
+          { text: 'HHS — isotonic fluid (e.g. 1 L in the first hour, then guided by response); hourly glucose, 2-hourly osmolality; VTE prophylaxis', correct: true, feedback: 'Correct. Fluids alone lower glucose substantially and restore perfusion.' },
+          { text: 'HHS — 0.45% saline because Na⁺ is high', correct: false, feedback: 'Start isotonic; Na⁺ will rise as glucose falls — that is expected.' },
+          { text: 'Insulin bolus to reduce osmolality quickly', correct: false, feedback: 'Fast falls risk cerebral oedema and osmotic demyelination.' },
+        ],
       },
       {
-        question: 'If this patient develops hypotension unresponsive to fluids, what should you do?',
-        options: [
-          'Order a cosyntropin stimulation test first',
-          'Give hydrocortisone immediately without waiting for test results',
-          'Start vasopressors first',
-          'Wait for ACTH results before treatment'
+        time: '4 h',
+        narrative: '3 L given. Urine output improving.',
+        data: [
+          { label: 'Glucose', value: '700 mg/dL' },
+          { label: 'Na⁺', value: '154 mmol/L', flag: 'high' },
+          { label: 'Effective osmolality', value: '347 mOsm/kg' },
         ],
-        correctAnswer: 1,
-        explanation: 'In suspected adrenal crisis, give hydrocortisone IMMEDIATELY - do not delay for testing. Adrenal crisis is life-threatening with near 100% mortality if untreated. You can draw cortisol and ACTH before giving steroids if time allows, but never delay treatment. The hypotension in adrenal crisis may not respond to fluids or pressors without steroids.'
+        question: 'Na⁺ has risen from 150 to 154. What do you do?',
+        options: [
+          { text: 'Switch to 0.45% saline immediately', correct: false, feedback: 'Not yet — effective osmolality is falling (360 → 347, ~3 mOsm/kg/h), which is what matters.' },
+          { text: 'Continue isotonic fluid — rising Na⁺ with falling osmolality is expected as glucose falls', correct: true, feedback: 'Correct. Switch to hypotonic fluid only if osmolality stops falling despite adequate positive balance.' },
+          { text: 'Furosemide', correct: false, feedback: 'She is volume-depleted.' },
+          { text: 'Start insulin 0.1 U/kg/h to speed things up', correct: false, feedback: 'Glucose is falling ~95 mg/dL/h on fluids alone — within the safe range.' },
+        ],
       },
       {
-        question: 'What distinguishes primary from secondary adrenal insufficiency?',
-        options: [
-          'Cortisol levels',
-          'Severity of symptoms',
-          'ACTH levels and presence of hyperkalemia/hyperpigmentation',
-          'Response to cosyntropin test'
+        time: '8 h',
+        narrative: 'Fluid balance +4.5 L.',
+        data: [
+          { label: 'Glucose', value: '640 mg/dL', flag: 'high' },
+          { label: 'Na⁺', value: '153 mmol/L', flag: 'high' },
+          { label: 'Effective osmolality', value: '342 mOsm/kg' },
         ],
-        correctAnswer: 2,
-        explanation: 'Primary AI: High ACTH (no negative feedback), hyperkalemia (aldosterone deficiency), hyperpigmentation (high ACTH). Secondary AI: Low/normal ACTH, normal K+ (aldosterone production preserved), no hyperpigmentation. Both have low cortisol and similar symptoms, but the ACTH level and presence of mineralocorticoid deficiency distinguish them.'
-      }
-    ]
-  }
-]
+        question: 'Glucose decline has slowed to ~15 mg/dL/h despite adequate fluids. Next?',
+        options: [
+          { text: 'Start fixed-rate insulin 0.05 U/kg/h (3 U/h)', correct: true, feedback: 'Correct. Low-dose insulin once fluids alone stop working; aim ≤ 90–120 mg/dL/h.' },
+          { text: 'Insulin 0.1 U/kg/h with a bolus', correct: false, feedback: 'Double the HHS dose and a bolus risk too-rapid osmolar shifts.' },
+          { text: 'Fluids alone indefinitely', correct: false, feedback: 'Glucose has plateaued; insulin is now needed.' },
+          { text: '5% dextrose', correct: false, feedback: 'Dextrose is added once glucose < 250 mg/dL.' },
+        ],
+      },
+      {
+        time: '24 h',
+        narrative: 'More alert. Urine output 0.8 mL/kg/h.',
+        data: [
+          { label: 'Glucose', value: '240 mg/dL' },
+          { label: 'Na⁺', value: '148 mmol/L' },
+          { label: 'Effective osmolality', value: '309 mOsm/kg' },
+        ],
+        question: 'Glucose 240 mg/dL. What now?',
+        options: [
+          { text: 'Stop insulin', correct: false, feedback: 'Not resolved: osmolality 309 (target < 300) and cognition not yet back to baseline.' },
+          { text: 'Add 5–10% dextrose, continue insulin and fluids until osmolality < 300, glucose < 250 and cognition recovers', correct: true, feedback: 'Correct. Continue LMWH, monitor for pressure injury, and plan SC insulin — many HHS patients need it at discharge.' },
+          { text: 'Aim to normalise Na⁺ to 140 within 6 h', correct: false, feedback: 'Na⁺ should fall ≤ 10 mmol/L per 24 h.' },
+          { text: 'Discharge back to the care home', correct: false, feedback: 'Not resolved.' },
+        ],
+      },
+    ],
+    trend: [
+      { key: 'glu', label: 'Glucose', unit: 'mg/dL', band: [140, 250], values: [1080, 700, 640, 240] },
+      { key: 'na', label: 'Na⁺', unit: 'mmol/L', band: [135, 145], values: [150, 154, 153, 148] },
+      { key: 'osm', label: 'Effective osmolality', unit: 'mOsm/kg', band: [275, 300], values: [360, 347, 342, 309] },
+    ],
+    takeaways: ['Fluids first; insulin 0.05 U/kg/h when fluids alone stop working (or at once if ketotic).', 'Watch effective osmolality, not sodium alone.', 'Glucose ≤ 90–120 mg/dL/h, osmolality 3–8 mOsm/kg/h, Na⁺ ≤ 10 mmol/L/24 h.'],
+    refs: ['dka2024'],
+  },
+  {
+    id: 'thyroid-storm',
+    title: 'Thyroid storm with pneumonia',
+    module: 'thyroid-emergencies',
+    level: 'core',
+    summary: '36-year-old with Graves disease who stopped methimazole 3 months ago; now febrile and confused.',
+    stages: [
+      {
+        time: '0 h — ED',
+        narrative: 'Temperature 39.6 °C, HR 146 (atrial fibrillation), delirious, diarrhoea and vomiting, mild ankle oedema. Right lower-lobe consolidation.',
+        data: [
+          { label: 'TSH', value: '< 0.01 mU/L', flag: 'low' },
+          { label: 'FT4', value: '5.8 ng/dL', flag: 'critical' },
+          { label: 'Bilirubin', value: '1.4 mg/dL' },
+        ],
+        question: 'What is the Burch–Wartofsky score?',
+        options: [
+          { text: '45', correct: false, feedback: 'Recount: temperature 25, CNS 20, GI 10, HR 25, heart failure 5, AF 10, precipitant 10.' },
+          { text: '75', correct: false, feedback: 'Recount each domain — the HR and temperature points are high.' },
+          { text: '105', correct: true, feedback: 'Correct: 25 + 20 + 10 + 25 + 5 + 10 + 10 = 105 (≥ 45: storm). JTA: thyrotoxicosis + CNS features + fever/tachycardia/heart failure/GI = definite TS1.' },
+          { text: '125', correct: false, feedback: 'Too high: mild oedema scores 5, not 15.' },
+        ],
+      },
+      {
+        time: '+15 min',
+        narrative: 'ICU bed requested.',
+        question: 'Which first-hour plan is right?',
+        options: [
+          { text: 'Lugol’s iodine now; thionamide tomorrow', correct: false, feedback: 'Iodine before a thionamide fuels new hormone synthesis.' },
+          { text: 'PTU 500–1000 mg (or methimazole) → iodine ≥ 1 h later → β-blocker → hydrocortisone 300 mg IV → paracetamol, cooling, antibiotics, fluids', correct: true, feedback: 'Correct. Block synthesis, release, peripheral action and T4→T3 conversion; treat the trigger.' },
+          { text: 'Aspirin for the fever', correct: false, feedback: 'Salicylates displace T4 from binding proteins — use paracetamol.' },
+          { text: 'Radioiodine once stable this week', correct: false, feedback: 'Radioiodine has no role acutely and can worsen thyrotoxicosis.' },
+        ],
+      },
+      {
+        time: 'Day 7',
+        narrative: 'Afebrile, sinus rhythm 88, eating. On methimazole, SSKI, propranolol, tapering hydrocortisone.',
+        data: [{ label: 'FT4', value: '2.1 ng/dL', flag: 'high' }],
+        question: 'What is the long-term plan?',
+        options: [
+          { text: 'Stop everything at discharge', correct: false, feedback: 'Storm recurs if Graves disease is untreated.' },
+          { text: 'Radioiodine next week', correct: false, feedback: 'The iodine load blocks radioiodine uptake for weeks.' },
+          { text: 'Continue thionamide, restore euthyroidism, and plan definitive therapy (usually thyroidectomy)', correct: true, feedback: 'Correct. After storm, definitive treatment is strongly favoured; surgery once euthyroid.' },
+          { text: 'β-blocker alone long-term', correct: false, feedback: 'Does not treat the hyperthyroidism.' },
+        ],
+      },
+    ],
+    trend: [
+      { key: 'temp', label: 'Temperature', unit: '°C', band: [36.5, 37.5], values: [39.6, 39.1, 36.9] },
+      { key: 'hr', label: 'Heart rate', unit: '/min', band: [60, 100], values: [146, 132, 88] },
+      { key: 'ft4', label: 'FT4', unit: 'ng/dL', band: [0.8, 1.8], values: [5.8, null, 2.1] },
+    ],
+    takeaways: ['Score BWPS and JTA together; treat on clinical grounds.', 'Thionamide before iodine; β₁-selective blockade; hydrocortisone; paracetamol.', 'Plan definitive therapy after storm.'],
+    refs: ['ata2016', 'satoh2016', 'burch1993', 'akamizu2012'],
+  },
+  {
+    id: 'adrenal-crisis',
+    title: 'Adrenal crisis after stopping prednisolone',
+    module: 'adrenal',
+    level: 'core',
+    summary: '47-year-old on prednisolone 10 mg/day for 2 years for asthma stopped it abruptly a week ago; now febrile and hypotensive.',
+    stages: [
+      {
+        time: '0 h — ED',
+        narrative: 'Vomiting, abdominal pain, confusion. BP 76/42, HR 118, temperature 38.4 °C.',
+        data: [
+          { label: 'Na⁺ / K⁺', value: '129 / 4.6 mmol/L', flag: 'low' },
+          { label: 'Glucose', value: '58 mg/dL', flag: 'low' },
+          { label: 'Creatinine', value: '1.5 mg/dL', flag: 'high' },
+        ],
+        question: 'First action?',
+        options: [
+          { text: 'Draw cortisol and wait for the result', correct: false, feedback: 'Never delay treatment for a test in suspected crisis.' },
+          { text: 'Hydrocortisone 100 mg IV now, 1 L isotonic saline in the first hour, IV glucose, then hydrocortisone 200 mg/24 h', correct: true, feedback: 'Correct. Draw cortisol/ACTH only if it causes no delay. Search for the infection.' },
+          { text: 'Fludrocortisone 0.1 mg', correct: false, feedback: 'Wrong drug and wrong route; hydrocortisone at stress doses covers mineralocorticoid needs.' },
+          { text: 'Noradrenaline alone', correct: false, feedback: 'Vasopressors fail without glucocorticoid.' },
+        ],
+      },
+      {
+        time: '24 h',
+        narrative: 'BP 118/70, alert, eating. Urinary infection on cultures.',
+        question: 'Why was K⁺ normal?',
+        options: [
+          { text: 'Glucocorticoid-induced AI suppresses ACTH only; renin–aldosterone is intact', correct: true, feedback: 'Correct. Hyperkalaemia needs aldosterone deficiency (primary AI).' },
+          { text: 'Laboratory error', correct: false, feedback: 'Typical of secondary/tertiary AI.' },
+          { text: 'Vomiting masked hyperkalaemia', correct: false, feedback: 'Possible contributor but not the main reason.' },
+          { text: 'Prednisolone has strong mineralocorticoid activity that persists for weeks', correct: false, feedback: 'Its mineralocorticoid effect is weak and short-lived.' },
+        ],
+      },
+      {
+        time: 'Discharge',
+        narrative: 'Asthma controlled on inhaled therapy.',
+        question: 'What is the safest discharge plan?',
+        options: [
+          { text: 'Stop all glucocorticoids', correct: false, feedback: 'The axis is suppressed — this is how the crisis happened.' },
+          { text: 'Cosyntropin test now to decide', correct: false, feedback: 'Testing on supraphysiological doses is uninformative.' },
+          { text: 'Supraphysiological dose tapered to physiological (e.g. prednisolone 5 mg or hydrocortisone 15–25 mg), then morning cortisol testing; sick-day rules, emergency card and IM kit', correct: true, feedback: 'Correct (ESE/ES 2024). Test morning cortisol with the dose held 24 h once on a physiological dose.' },
+          { text: 'Hydrocortisone 20 mg for 1 week then stop', correct: false, feedback: 'Too short for 2 years of exposure.' },
+        ],
+      },
+    ],
+    trend: [
+      { key: 'sbp', label: 'Systolic BP', unit: 'mmHg', band: [100, 140], values: [76, 118, 124] },
+      { key: 'na', label: 'Na⁺', unit: 'mmol/L', band: [135, 145], values: [129, 134, 138] },
+      { key: 'glu', label: 'Glucose', unit: 'mg/dL', band: [70, 140], values: [58, 112, 98] },
+    ],
+    takeaways: ['Suspected crisis: hydrocortisone first, tests later.', 'Glucocorticoid-induced AI looks like secondary AI (normal K⁺).', 'Taper to physiological dose before testing; teach sick-day rules.'],
+    refs: ['arlt2016', 'bornstein2016', 'giai2024'],
+  },
+  {
+    id: 'adrenal-pheo',
+    title: 'Adrenal mass that was not an adenoma',
+    module: 'adrenal-masses',
+    level: 'core',
+    summary: '52-year-old with a 3.8-cm left adrenal mass on CT for renal colic. Treated hypertension, occasional sweating.',
+    stages: [
+      {
+        time: 'Clinic',
+        narrative: 'Unenhanced attenuation 34 HU, heterogeneous. BP 148/92 on amlodipine.',
+        question: 'Next step?',
+        options: [
+          { text: 'CT-guided biopsy', correct: false, feedback: 'Biopsy of an unrecognised pheochromocytoma can trigger a catecholamine crisis; biopsy rarely helps.' },
+          { text: 'Plasma free metanephrines, 1-mg DST and aldosterone/renin', correct: true, feedback: 'Correct. Every incidentaloma needs hormonal work-up; > 10 HU and heterogeneous = indeterminate.' },
+          { text: 'Repeat CT in 12 months', correct: false, feedback: 'Indeterminate lesions need a hormonal work-up and multidisciplinary review now.' },
+          { text: 'Reassure — < 4 cm', correct: false, feedback: 'Size < 4 cm does not exclude pheochromocytoma or carcinoma.' },
+        ],
+      },
+      {
+        time: '1 week',
+        narrative: 'Plasma normetanephrine 6.2× upper limit; metanephrine 2.8×. DST cortisol 1.1 µg/dL.',
+        data: [{ label: 'Normetanephrine', value: '6.2 × ULN', flag: 'critical' }],
+        question: 'Plan before adrenalectomy?',
+        options: [
+          { text: 'Start metoprolol for the BP', correct: false, feedback: 'β-blockade before α-blockade risks unopposed α-mediated crisis.' },
+          { text: 'α-blockade (doxazosin or phenoxybenzamine) for 7–14 days, high-salt diet and fluids; add β-blocker afterwards if tachycardic', correct: true, feedback: 'Correct. In PRESCRIPT both α-blockers gave similar time outside BP targets.' },
+          { text: 'Operate this week without preparation', correct: false, feedback: 'Every functional PPGL needs pre-operative blockade.' },
+          { text: 'MIBG therapy', correct: false, feedback: 'Surgery is curative for a localised tumour.' },
+        ],
+      },
+      {
+        time: 'After surgery',
+        narrative: 'Uneventful laparoscopic adrenalectomy; histology confirms pheochromocytoma.',
+        question: 'What else does she need?',
+        options: [
+          { text: 'Nothing — cured', correct: false, feedback: 'Recurrence and hereditary syndromes are common enough to need follow-up and testing.' },
+          { text: 'Genetic testing and lifelong annual metanephrines', correct: true, feedback: 'Correct. Around a third of PPGL carry a germline mutation; offer testing to all.' },
+          { text: 'Lifelong α-blockade', correct: false, feedback: 'Not needed after cure.' },
+          { text: 'Repeat CT every 6 months', correct: false, feedback: 'Biochemical follow-up is the mainstay.' },
+        ],
+      },
+    ],
+    trend: [{ key: 'sbp', label: 'Systolic BP', unit: 'mmHg', band: [100, 140], values: [148, 132, 122] }],
+    takeaways: ['Heterogeneous > 10 HU = indeterminate; test before any biopsy.', 'α before β; 7–14 days with salt and fluids.', 'Offer germline testing to every patient with PPGL.'],
+    refs: ['fassnacht2023', 'lenders2014', 'prescript2020'],
+  },
+  {
+    id: 'hcm',
+    title: 'Hypercalcaemia of malignancy',
+    module: 'calcium',
+    level: 'core',
+    summary: '67-year-old with squamous cell lung cancer: 1 week of confusion, thirst and constipation.',
+    stages: [
+      {
+        time: '0 h',
+        narrative: 'Drowsy, dry. Albumin 3.4 g/dL.',
+        data: [
+          { label: 'Calcium', value: '15.1 mg/dL (3.77 mmol/L)', flag: 'critical' },
+          { label: 'PTH', value: '5 pg/mL', flag: 'low' },
+          { label: 'Creatinine', value: '1.8 mg/dL (baseline 0.9)', flag: 'high' },
+        ],
+        question: 'First hours?',
+        options: [
+          { text: 'Furosemide 80 mg IV', correct: false, feedback: 'Loop diuretics before volume repletion worsen hypovolaemia and AKI.' },
+          { text: 'IV isotonic saline + calcitonin', correct: true, feedback: 'Correct. Saline restores filtration; calcitonin lowers calcium within hours while slower antiresorptives start working.' },
+          { text: 'Zoledronic acid alone, recheck in a week', correct: false, feedback: 'Takes 2–4 days and is renally cleared; with severe symptoms combine with calcitonin.' },
+          { text: 'Glucocorticoids', correct: false, feedback: 'For calcitriol-mediated disease only.' },
+        ],
+      },
+      {
+        time: '6 h',
+        narrative: 'PTHrP elevated; 1,25-(OH)₂D low-normal.',
+        question: 'Which antiresorptive?',
+        options: [
+          { text: 'Denosumab, with calcium and vitamin D monitoring', correct: true, feedback: 'Correct. ES 2023 suggests denosumab over IV bisphosphonate; no renal adjustment, but more hypocalcaemia.' },
+          { text: 'Full-dose zoledronic acid over 5 minutes', correct: false, feedback: 'Nephrotoxic, especially given fast with AKI; dose adjustment or an alternative is needed.' },
+          { text: 'Cinacalcet', correct: false, feedback: 'For parathyroid carcinoma, not PTHrP.' },
+          { text: 'Prednisolone', correct: false, feedback: 'PTHrP-mediated disease does not respond.' },
+        ],
+      },
+      {
+        time: 'Day 3',
+        narrative: 'Alert, drinking.',
+        data: [{ label: 'Calcium', value: '10.4 mg/dL' }],
+        question: 'Calcitonin?',
+        options: [
+          { text: 'Stop — tachyphylaxis develops within ~48 h and the antiresorptive is now working', correct: true, feedback: 'Correct.' },
+          { text: 'Continue for 2 weeks', correct: false, feedback: 'Little added effect after 48 h.' },
+          { text: 'Double the dose', correct: false, feedback: 'Tachyphylaxis is not overcome by dose.' },
+          { text: 'Switch to IV calcium', correct: false, feedback: 'Calcium is falling appropriately.' },
+        ],
+      },
+      {
+        time: 'Day 10',
+        narrative: 'Asymptomatic. 25-OH vitamin D 14 ng/mL.',
+        data: [{ label: 'Calcium', value: '7.6 mg/dL (albumin 3.4)', flag: 'low' }],
+        question: 'Calcium is now low. Next?',
+        options: [
+          { text: 'IV calcium gluconate bolus', correct: false, feedback: 'Reserved for severe or symptomatic hypocalcaemia.' },
+          { text: 'Replete vitamin D and give oral calcium; recheck in days', correct: true, feedback: 'Correct. Denosumab-induced hypocalcaemia is commoner with vitamin D deficiency and CKD.' },
+          { text: 'Repeat denosumab now', correct: false, feedback: 'It would deepen the hypocalcaemia.' },
+          { text: 'Ignore', correct: false, feedback: 'It can progress; treat and monitor.' },
+        ],
+      },
+    ],
+    trend: [
+      { key: 'ca', label: 'Calcium', unit: 'mg/dL', band: [8.5, 10.2], values: [15.1, 13.6, 10.4, 7.6] },
+      { key: 'cr', label: 'Creatinine', unit: 'mg/dL', band: [0.6, 1.1], values: [1.8, 1.5, 1.1, 1.0] },
+    ],
+    takeaways: ['Suppressed PTH → PTHrP, calcitriol, bone metastases.', 'Saline + calcitonin now; denosumab (preferred) or IV bisphosphonate.', 'Watch for post-denosumab hypocalcaemia; replete vitamin D.'],
+    refs: ['elhajj2023'],
+  },
+  {
+    id: 'hyponatremia-ods',
+    title: 'Profound hyponatraemia without osmotic demyelination',
+    module: 'pituitary',
+    level: 'advanced',
+    summary: '58-year-old woman with alcohol use disorder on a thiazide; confused after a week of beer and little food. Weight 55 kg.',
+    stages: [
+      {
+        time: '0 h',
+        narrative: 'Confused, no seizure. Dry mucosa.',
+        data: [
+          { label: 'Na⁺', value: '104 mmol/L', flag: 'critical' },
+          { label: 'K⁺', value: '2.9 mmol/L', flag: 'low' },
+          { label: 'Serum osm', value: '218 mOsm/kg', flag: 'low' },
+          { label: 'Urine osm / Na⁺', value: '180 mOsm/kg / 22 mmol/L' },
+        ],
+        question: 'First 2 hours?',
+        options: [
+          { text: '3% saline infusion at 100 mL/h for 24 h', correct: false, feedback: 'Uncontrolled infusion will overshoot.' },
+          { text: 'One 150 mL bolus of 3% saline over 20 min, stop the thiazide, replace K⁺, check Na⁺ every 2 h; limit ≤ 8 mmol/L in 24 h', correct: true, feedback: 'Correct. Moderately severe symptoms: a single bolus. She has four ODS risk factors — Na⁺ ≤ 105, alcohol, malnutrition, hypokalaemia.' },
+          { text: 'Fluid restriction only', correct: false, feedback: 'Too slow for symptomatic profound hyponatraemia, and she is hypovolaemic and solute-depleted.' },
+          { text: '2 L 0.9% saline rapidly', correct: false, feedback: 'Volume repletion switches off AVP → water diuresis → dangerous overcorrection.' },
+        ],
+      },
+      {
+        time: '6 h',
+        narrative: 'Less confused. Urine output 250 mL/h, urine osm 120.',
+        data: [{ label: 'Na⁺', value: '109 mmol/L (+5)' }],
+        question: 'Na⁺ rose 5 in 6 h and the urine is turning dilute. Next?',
+        options: [
+          { text: 'Continue — the limit is 12 mmol/L', correct: false, feedback: 'High risk: limit 8. A water diuresis will overshoot within hours.' },
+          { text: 'Stop sodium input, replace urine output with 5% dextrose or give desmopressin 2 µg IV; recheck Na⁺ every 1–2 h', correct: true, feedback: 'Correct. Prevent overcorrection before it happens; if the limit is exceeded, re-lower with 10 mL/kg 5% dextrose ± desmopressin.' },
+          { text: 'Give more 3% saline to keep pace', correct: false, feedback: 'She no longer needs hypertonic saline.' },
+          { text: 'Start tolvaptan', correct: false, feedback: 'Would accelerate the rise.' },
+        ],
+      },
+      {
+        time: '24 h',
+        narrative: 'Alert, eating. Thiamine and nutrition started.',
+        data: [{ label: 'Na⁺', value: '112 mmol/L (+8 in 24 h)' }],
+        question: 'Target for the next 24 h?',
+        options: [
+          { text: 'Normalise to 135 today', correct: false, feedback: 'Far too fast.' },
+          { text: 'No more than 8 mmol/L in the next 24 h', correct: true, feedback: 'Correct. The limit applies to every 24-h period in high-risk patients.' },
+          { text: 'No rise at all for a week', correct: false, feedback: 'Slow, steady correction is the goal.' },
+          { text: '12–15 mmol/L', correct: false, feedback: 'Exceeds the limit.' },
+        ],
+      },
+    ],
+    trend: [
+      { key: 'na', label: 'Na⁺', unit: 'mmol/L', band: [135, 145], values: [104, 109, 112] },
+      { key: 'uo', label: 'Urine output', unit: 'mL/h', values: [60, 250, 110] },
+      { key: 'k', label: 'K⁺', unit: 'mmol/L', band: [3.5, 5], values: [2.9, 3.3, 3.9] },
+    ],
+    takeaways: ['Count ODS risk factors before the first drop of saline.', 'A sudden dilute diuresis predicts overcorrection — act early.', 'Potassium replacement raises Na⁺ too.'],
+    refs: ['spasovski2014', 'verbalis2013'],
+  },
+  {
+    id: 'insulinoma',
+    title: 'Fasting hypoglycaemia in a healthy adult',
+    module: 'hypoglycemia',
+    level: 'advanced',
+    summary: '45-year-old woman with episodes of confusion before breakfast, relieved by eating. No diabetes, no medications.',
+    stages: [
+      {
+        time: 'Clinic',
+        narrative: 'Paramedics recorded glucose 48 mg/dL during one episode; she recovered with glucose gel.',
+        question: 'Best next step?',
+        options: [
+          { text: 'Random insulin and C-peptide with normal glucose', correct: false, feedback: 'Uninterpretable unless drawn during hypoglycaemia.' },
+          { text: 'Supervised 72-h fast with a panel drawn when glucose < 55 mg/dL and symptoms occur', correct: true, feedback: 'Correct. Whipple triad documented; now define the mechanism.' },
+          { text: 'Pancreatic MRI now', correct: false, feedback: 'Biochemical diagnosis comes first; small incidental lesions mislead.' },
+          { text: 'Start diazoxide', correct: false, feedback: 'Treatment before diagnosis.' },
+        ],
+      },
+      {
+        time: 'Fast, 18 h',
+        narrative: 'Confused and sweaty.',
+        data: [
+          { label: 'Glucose', value: '44 mg/dL', flag: 'critical' },
+          { label: 'Insulin', value: '11 µU/mL', flag: 'high' },
+          { label: 'C-peptide', value: '1.9 ng/mL', flag: 'high' },
+          { label: 'Proinsulin', value: '28 pmol/L', flag: 'high' },
+          { label: 'β-OHB', value: '0.2 mmol/L', flag: 'low' },
+          { label: 'Glucose after glucagon', value: '+36 mg/dL' },
+          { label: 'Sulfonylurea screen', value: 'negative' },
+        ],
+        question: 'Interpretation?',
+        options: [
+          { text: 'Exogenous insulin', correct: false, feedback: 'C-peptide would be suppressed.' },
+          { text: 'Endogenous hyperinsulinism — likely insulinoma', correct: true, feedback: 'Correct: insulin ≥ 3, C-peptide ≥ 0.6, proinsulin ≥ 5, β-OHB ≤ 2.7 and a glucagon response ≥ 25 mg/dL.' },
+          { text: 'Adrenal insufficiency', correct: false, feedback: 'Insulin would be suppressed and ketones high.' },
+          { text: 'Normal fasting response', correct: false, feedback: 'Insulin should be suppressed below 3 µU/mL at this glucose.' },
+        ],
+      },
+      {
+        time: 'Localisation',
+        narrative: 'Insulin antibodies negative.',
+        question: 'How do you localise it?',
+        options: [
+          { text: 'Pancreatic CT/MRI and endoscopic ultrasound; GLP-1 receptor imaging or selective arterial calcium stimulation if negative', correct: true, feedback: 'Correct. Then enucleation or partial pancreatectomy; check for MEN1 if young or multifocal.' },
+          { text: 'FDG-PET', correct: false, feedback: 'Benign insulinomas are usually FDG-negative.' },
+          { text: 'No localisation — lifelong diazoxide', correct: false, feedback: 'Surgery cures most insulinomas.' },
+          { text: 'Bone scan', correct: false, feedback: 'Not relevant.' },
+        ],
+      },
+    ],
+    trend: [{ key: 'glu', label: 'Glucose', unit: 'mg/dL', band: [70, 140], values: [48, 44, 92] }],
+    takeaways: ['Document Whipple triad, then sample during hypoglycaemia.', 'Insulin ≥ 3, C-peptide ≥ 0.6, proinsulin ≥ 5, β-OHB ≤ 2.7 = endogenous hyperinsulinism.', 'Exclude sulfonylurea and insulin antibodies before localising.'],
+    refs: ['cryer2009'],
+  },
+];
+
+export const CASE_BY_ID: Record<string, ClinicalCase> = Object.fromEntries(CASES.map((c) => [c.id, c]));
