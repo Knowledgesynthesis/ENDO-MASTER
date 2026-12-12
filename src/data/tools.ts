@@ -62,7 +62,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     id: 'dka-resolution',
-    title: 'DKA resolution and switch to subcutaneous insulin',
+    title: 'DKA resolution: switch to subcutaneous insulin',
     module: 'dka',
     section: 'resolution',
     answers: 'Has DKA resolved, and what basal–bolus dose do I prescribe for the switch?',

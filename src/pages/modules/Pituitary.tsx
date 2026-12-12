@@ -533,17 +533,26 @@ function HookEffect() {
         <div>
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl bg-white dark:bg-slate-950" role="img" aria-label={`True prolactin ${n(c)} ng/mL reads ${n(raw)} undiluted and ${n(diluted)} after 1:100 dilution`}>
             <rect x={pad.l} y={y(94)} width={W - pad.l - pad.r} height={y(1) - y(94)} className="fill-amber-500/10" />
-            <text x={W - pad.r - 4} y={y(94) + 12} textAnchor="end" className="fill-amber-700 text-[10px] font-semibold dark:fill-amber-300">
-              range of stalk compression
+            {/* Bottom-left of the band stays clear of the curve and the markers at every slider position. */}
+            <text x={pad.l + 6} y={y(1) - 6} className="fill-amber-700 text-[10px] font-semibold dark:fill-amber-300">
+              {'Stalk-effect range (< 94 ng/mL)'}
             </text>
             <line x1={x(10)} y1={y(10)} x2={x(1e6)} y2={y(1e6)} strokeDasharray="5 4" className="stroke-slate-400" />
-            <text x={x(2e5)} y={y(2e5) + 16} textAnchor="end" className="fill-slate-500 text-[10px]">
-              true value
-            </text>
             <path d={curve} fill="none" strokeWidth={3} className="stroke-brand-600 dark:stroke-brand-400" />
             <line x1={x(c)} x2={x(c)} y1={pad.t} y2={H - pad.b} className="stroke-slate-900/25 dark:stroke-white/25" />
             <circle cx={x(c)} cy={y(raw)} r={7} className="fill-rose-600 stroke-white" strokeWidth={2} />
             <circle cx={x(c)} cy={y(diluted)} r={7} className="fill-emerald-600 stroke-white" strokeWidth={2} />
+            {/* Legend in the top-left corner: the curve peaks near 2,000 ng/mL, so nothing is drawn there. */}
+            <g transform={`translate(${pad.l + 10} ${pad.t + 10})`} className="fill-slate-600 text-[10px] dark:fill-slate-300">
+              <line x1={0} x2={18} y1={0} y2={0} strokeWidth={3} className="stroke-brand-600 dark:stroke-brand-400" />
+              <text x={26} y={3.5}>Reported by the assay</text>
+              <line x1={0} x2={18} y1={15} y2={15} strokeDasharray="5 4" className="stroke-slate-400" />
+              <text x={26} y={18.5}>True value</text>
+              <circle cx={9} cy={30} r={4.5} className="fill-rose-600" />
+              <text x={26} y={33.5}>Undiluted sample</text>
+              <circle cx={9} cy={45} r={4.5} className="fill-emerald-600" />
+              <text x={26} y={48.5}>Diluted 1:100, result × 100</text>
+            </g>
             {[10, 100, 1000, 1e4, 1e5, 1e6].map((t) => (
               <text key={t} x={x(t)} y={H - pad.b + 16} textAnchor="middle" className="fill-slate-500 text-[10px]">
                 {t >= 1000 ? `${t / 1000}k` : t}

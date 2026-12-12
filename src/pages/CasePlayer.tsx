@@ -254,7 +254,7 @@ function Player({ c }: { c: ClinicalCase }) {
           {c.trend && c.trend.length > 0 && (
             <div>
               <h2 className="mb-2 text-sm font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">Trends so far</h2>
-              <TrendCharts series={c.trend} labels={labels} upTo={finished ? c.stages.length - 1 : stage} />
+              <TrendCharts series={c.trend} labels={labels} upTo={finished ? c.stages.length - 1 : stage} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" />
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Shaded band: target or reference range.</p>
             </div>
           )}

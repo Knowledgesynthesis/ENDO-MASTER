@@ -322,8 +322,8 @@ export function TiradsTool() {
           />
           <div>
             <div className="label">Echogenic foci (all that apply)</div>
-            <div className="grid gap-2 sm:grid-cols-3">
-              <Toggle label="Macrocalcification" checked={f.macrocalcification} onChange={(v) => set('macrocalcification', v)} />
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <Toggle label={'Macro\u00adcalcification'} checked={f.macrocalcification} onChange={(v) => set('macrocalcification', v)} />
               <Toggle label="Rim calcification" checked={f.rimCalcification} onChange={(v) => set('rimCalcification', v)} />
               <Toggle label="Punctate foci" checked={f.punctateFoci} onChange={(v) => set('punctateFoci', v)} />
             </div>

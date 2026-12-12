@@ -95,7 +95,6 @@ export default function About() {
           <li>Where guidelines disagree or newer data challenge them, both are shown with the evidence.</li>
           <li>Calculators are unit-tested, with property-based tests (thousands of random inputs) for the DKA, sodium, thyroid and unit-conversion maths.</li>
         </ul>
-        <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">For learning and quick reference. Check doses and thresholds against local protocols before acting on them.</p>
       </Card>
 
       <Card title="Appearance">

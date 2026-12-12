@@ -255,7 +255,7 @@ export default function Home() {
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Evidence that overturned older teaching, already built into the modules.</p>
         </div>
         <ol className="grid gap-4 md:grid-cols-2">
-          {CHANGES.map((c) => (
+          {[...CHANGES].sort((a, b) => b.year - a.year).map((c) => (
             <li key={c.title} className="card flex flex-col">
               <span className="text-xs font-bold text-brand-700 dark:text-brand-400">{c.year}</span>
               <span className="mt-1 font-bold text-slate-900 dark:text-white">{c.title}</span>

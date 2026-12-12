@@ -114,7 +114,7 @@ function PregnancyCurves() {
         </text>
         <path d={smoothPath(hcg)} fill="none" strokeWidth={3} className="stroke-violet-500" />
         <path d={smoothPath(tsh)} fill="none" strokeWidth={3} className="stroke-sky-500" strokeDasharray="6 4" />
-        <text x={x(11)} y={y(1) + 4} className="fill-violet-600 text-[11px] font-bold dark:fill-violet-300">
+        <text x={x(13)} y={y(1) + 4} className="fill-violet-600 text-[11px] font-bold dark:fill-violet-300">
           hCG (weak TSH-receptor agonist)
         </text>
         <text x={x(11)} y={y(0.28) + 16} className="fill-sky-600 text-[11px] font-bold dark:fill-sky-300">

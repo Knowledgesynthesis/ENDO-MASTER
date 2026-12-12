@@ -217,24 +217,24 @@ export default function Calcium() {
       </Section>
 
       <Section id="hypocalcemia" lead="Symptomatic or severe hypocalcaemia is an IV-calcium emergency; the cause (usually low PTH, low magnesium or low vitamin D) decides what follows.">
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <AcuteHypocalcemiaTool />
           <div className="space-y-4">
             <CorrectedCaTool />
-            <CompareTable
-              caption="PTH sorts the causes"
-              quizzable={false}
-              columns={['PTH low or inappropriately normal', 'PTH high']}
-              rows={[
-                { label: 'Causes', cells: ['Neck surgery (most common), autoimmune, low magnesium, infiltration, CASR activation', 'Vitamin D deficiency, CKD, pancreatitis, hungry bones, antiresorptives, sepsis'] },
-                { label: 'Phosphate', cells: ['High', 'Low (vitamin D) or high (CKD)'] },
-              ]}
-            />
+            <Callout kind="pearl" title="After thyroidectomy" refs={['khan2022']}>
+              A PTH &gt; 10 pg/mL 12–24 h after surgery virtually excludes permanent hypoparathyroidism. Hypoparathyroidism is called permanent when it persists beyond 12 months.
+            </Callout>
           </div>
         </div>
-        <Callout kind="pearl" title="After thyroidectomy" refs={['khan2022']}>
-          A PTH &gt; 10 pg/mL 12–24 h after surgery virtually excludes permanent hypoparathyroidism. Hypoparathyroidism is called permanent when it persists beyond 12 months.
-        </Callout>
+        <CompareTable
+          caption="PTH sorts the causes"
+          quizzable={false}
+          columns={['PTH low or inappropriately normal', 'PTH high']}
+          rows={[
+            { label: 'Causes', cells: ['Neck surgery (most common), autoimmune, low magnesium, infiltration, CASR activation', 'Vitamin D deficiency, CKD, pancreatitis, hungry bones, antiresorptives, sepsis'] },
+            { label: 'Phosphate', cells: ['High', 'Low (vitamin D) or high (CKD)'] },
+          ]}
+        />
       </Section>
 
       <Section id="hypopara" lead="Without PTH the kidney wastes calcium. Treat to low-normal calcium, protect the kidneys, and consider PTH replacement when conventional therapy fails.">

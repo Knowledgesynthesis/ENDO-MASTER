@@ -217,13 +217,14 @@ export function Segmented<T extends string>({
 export function Toggle({ label, checked, onChange, hint }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; hint?: ReactNode }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl p-1 select-none">
+    <label htmlFor={id} className="flex min-w-0 cursor-pointer items-start gap-3 rounded-xl p-1 select-none">
       <input id={id} type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
         className="relative mt-0.5 inline-flex h-5 w-9 shrink-0 rounded-full bg-slate-300 transition-colors peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4 dark:bg-slate-600"
       />
-      <span className="text-sm">
+      {/* Long words ("nephrocalcinosis") must be able to wrap in a two-column grid on a 320 px phone. */}
+      <span className="min-w-0 text-sm [overflow-wrap:anywhere]">
         <span className="font-medium text-slate-800 dark:text-slate-100">{label}</span>
         {hint && <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
       </span>

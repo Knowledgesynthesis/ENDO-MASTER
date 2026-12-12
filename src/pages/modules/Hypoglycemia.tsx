@@ -47,6 +47,12 @@ function DefenceLadder() {
   const thinking = DEFENCES.find((d) => d.id === 'cognition')!.at[mode]!;
   const warning = DEFENCES.find((d) => d.id === 'symptoms')!.at[mode]!;
   const unaware = g <= thinking && g > warning;
+  // Thresholds can coincide (glucagon 68 / adrenaline 67; adrenaline and thinking both 50 after recent lows):
+  // keep labels at least GAP px apart, top to bottom, and inside the scale.
+  const GAP = 24;
+  const labels = DEFENCES.flatMap((d) => (d.at[mode] == null ? [] : [{ d, at: d.at[mode]!, want: (yPct(d.at[mode]!) / 100) * H, pos: 0 }])).sort((a, b) => b.at - a.at);
+  labels.forEach((l, i) => (l.pos = i === 0 ? Math.max(l.want, 11) : Math.max(l.want, labels[i - 1].pos + GAP)));
+  for (let i = labels.length - 1; i >= 0; i--) labels[i].pos = Math.min(labels[i].pos, i === labels.length - 1 ? H - 11 : labels[i + 1].pos - GAP);
   return (
     <div className="card">
       <Segmented
@@ -69,20 +75,22 @@ function DefenceLadder() {
             ))}
             <div className="absolute left-0 right-0 h-1 -translate-y-1/2 bg-slate-900 transition-all dark:bg-white" style={{ top: `${yPct(g)}%` }} />
           </div>
-          <div className="relative flex-1" style={{ height: H }}>
-            {DEFENCES.map((d) => {
-              const at = d.at[mode];
-              if (at == null) return null;
-              const on = g <= at;
-              return (
-                <div key={d.id} className="absolute left-0 right-0 flex -translate-y-1/2 items-center gap-2 transition-all" style={{ top: `${yPct(at)}%` }}>
-                  <span className={cx('h-0.5 w-6 shrink-0', on ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600')} />
-                  <span className={cx('rounded-md px-1.5 py-0.5 text-xs font-semibold', on ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800')}>
-                    {d.label} · {at}
-                  </span>
-                </div>
-              );
-            })}
+          <div className="relative min-w-0 flex-1" style={{ height: H }}>
+            {/* Leader lines run from the true threshold to its label, which may be nudged to avoid a neighbour. */}
+            <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+              {labels.map(({ d, at, want, pos }) => (
+                <path key={d.id} d={`M0 ${want} H10 L22 ${pos} H28`} fill="none" strokeWidth={2} className={cx('transition-all', g <= at ? 'stroke-brand-600' : 'stroke-slate-300 dark:stroke-slate-600')} />
+              ))}
+            </svg>
+            {labels.map(({ d, at, pos }) => (
+              <span
+                key={d.id}
+                className={cx('absolute left-7 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap transition-all', g <= at ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800')}
+                style={{ top: pos }}
+              >
+                {d.label} · {at}
+              </span>
+            ))}
           </div>
         </div>
         <div className="space-y-3" aria-live="polite">

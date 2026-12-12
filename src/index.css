@@ -26,12 +26,26 @@
   body {
     @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
   }
+  /* Spinner buttons take ~15 px from every number field on desktop and do nothing useful with step="any". */
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
   :focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
   }
   ::selection {
     @apply bg-brand-200 text-slate-900;
+  }
+  /* Grid items may shrink below their content (wide tables scroll inside their own container instead of
+     widening the page on phones). Tailwind's grid-cols-* tracks already use minmax(0, 1fr). */
+  .grid > * {
+    min-width: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

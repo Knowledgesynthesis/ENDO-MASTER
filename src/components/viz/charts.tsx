@@ -5,9 +5,9 @@ import type { TrendSeries } from '../../data/types';
 /* Small-multiple trend charts for case lab values                      */
 /* ------------------------------------------------------------------ */
 
-export function TrendCharts({ series, labels, upTo }: { series: TrendSeries[]; labels: string[]; upTo: number }) {
+export function TrendCharts({ series, labels, upTo, className = 'grid gap-3 sm:grid-cols-2' }: { series: TrendSeries[]; labels: string[]; upTo: number; className?: string }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className={className}>
       {series.map((s) => (
         <MiniChart key={s.key} s={s} labels={labels} upTo={upTo} />
       ))}
@@ -34,6 +34,12 @@ function MiniChart({ s, labels, upTo }: { s: TrendSeries; labels: string[]; upTo
   const last = pts[pts.length - 1];
   const fmt = (v: number) => (Math.abs(v) >= 100 ? Math.round(v).toString() : Math.abs(v) >= 10 ? v.toFixed(1).replace(/\.0$/, '') : v.toFixed(2).replace(/0$/, '').replace(/\.0$/, ''));
   const outOfBand = last && s.band ? last.v < s.band[0] || last.v > s.band[1] : false;
+  let ticks = s.band ? [Math.max(s.band[0], yMin), Math.min(s.band[1], yMax)] : [lo, hi];
+  // A narrow band on a wide axis puts its two labels on top of each other: keep the limit nearer the current value.
+  if (y(ticks[0]) - y(ticks[1]) < 11) {
+    const ref = last?.v ?? known[0] ?? ticks[1];
+    ticks = [Math.abs(ref - ticks[0]) < Math.abs(ref - ticks[1]) ? ticks[0] : ticks[1]];
+  }
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-baseline justify-between px-1">
@@ -46,13 +52,15 @@ function MiniChart({ s, labels, upTo }: { s: TrendSeries; labels: string[]; upTo
         {s.band && (
           <rect x={pad.l} width={W - pad.l - pad.r} y={y(Math.min(s.band[1], yMax))} height={Math.max(0, y(Math.max(s.band[0], yMin)) - y(Math.min(s.band[1], yMax)))} className="fill-emerald-500/12" />
         )}
-        {[yMin + (yMax - yMin) * 0.1, yMax - (yMax - yMin) * 0.1].map((t) => (
+        {/* Label the reference band's limits when there is one (they mean something), else the data range. */}
+        {ticks.map((t) => (
           <text key={t} x={pad.l - 4} y={y(t) + 3} textAnchor="end" className="fill-slate-400 text-[9px]">
             {fmt(t)}
           </text>
         ))}
         {labels.map((l, i) => (
-          <text key={i} x={x(i)} y={H - 5} textAnchor="middle" className={cx('text-[9px]', i <= upTo ? 'fill-slate-500' : 'fill-slate-300 dark:fill-slate-700')}>
+          // The last label is right-aligned so that a long one ("Localisation") stays inside the chart.
+          <text key={i} x={i === n && i > 0 ? W - 2 : x(i)} y={H - 5} textAnchor={i === n && i > 0 ? 'end' : 'middle'} className={cx('text-[9px]', i <= upTo ? 'fill-slate-500' : 'fill-slate-300 dark:fill-slate-700')}>
             {l}
           </text>
         ))}
@@ -193,33 +201,38 @@ export interface ScaleBand {
 export function VerticalScale({ min, max, bands, marker, markerLabel, ticks, height = 280, unit }: { min: number; max: number; bands: ScaleBand[]; marker?: number | null; markerLabel?: string; ticks: number[]; height?: number; unit: string }) {
   const pct = (v: number) => ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * 100;
   return (
+    // Fixed column widths: the labels are absolutely positioned, so an auto-sized column would collapse to nothing.
     <div className="flex gap-3" style={{ height }} role="img" aria-label={`Scale ${min}–${max} ${unit}${marker != null ? `, value ${marker}` : ''}`}>
-      <div className="relative w-10 text-right text-[0.7rem] text-slate-500 tabular-nums">
+      <div className="relative w-8 shrink-0 text-right text-[0.7rem] text-slate-500 tabular-nums">
         {ticks.map((t) => (
-          <span key={t} className="absolute right-0 -translate-y-1/2" style={{ bottom: `calc(${pct(t)}% - 0.5em)` }}>
+          <span key={t} className="absolute right-0 translate-y-1/2" style={{ bottom: `${pct(t)}%` }}>
             {t}
           </span>
         ))}
       </div>
-      <div className="relative w-14 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-        {bands.map((b) => (
-          <div key={b.label} className={cx('absolute inset-x-0', b.className)} style={{ bottom: `${pct(b.from)}%`, height: `${pct(b.to) - pct(b.from)}%` }} />
-        ))}
+      <div className="relative w-14 shrink-0">
+        <div className="absolute inset-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+          {bands.map((b) => (
+            <div key={b.label} className={cx('absolute inset-x-0', b.className)} style={{ bottom: `${pct(b.from)}%`, height: `${pct(b.to) - pct(b.from)}%` }} />
+          ))}
+        </div>
         {marker != null && (
-          <div className="absolute inset-x-0 h-1 -translate-y-1/2 bg-slate-950 transition-all duration-300 dark:bg-white" style={{ bottom: `${pct(marker)}%` }} />
+          <>
+            <div className="absolute -inset-x-1 h-1 translate-y-1/2 rounded-full bg-slate-950 transition-all duration-300 dark:bg-white" style={{ bottom: `${pct(marker)}%` }} />
+            {markerLabel && (
+              <div className="absolute left-1/2 -translate-x-1/2 translate-y-1/2 rounded-md bg-slate-950 px-1.5 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-white tabular-nums transition-all duration-300 dark:bg-white dark:text-slate-950" style={{ bottom: `${pct(marker)}%` }}>
+                {markerLabel}
+              </div>
+            )}
+          </>
         )}
       </div>
-      <div className="relative min-w-0 flex-1">
+      <div className="relative w-40 shrink-0">
         {bands.map((b) => (
-          <div key={b.label} className="absolute flex items-center text-xs leading-tight font-semibold text-slate-700 dark:text-slate-200" style={{ bottom: `${pct(b.from)}%`, height: `${pct(b.to) - pct(b.from)}%` }}>
+          <div key={b.label} className="absolute inset-x-0 flex items-center text-xs leading-tight font-semibold text-slate-700 dark:text-slate-200" style={{ bottom: `${pct(b.from)}%`, height: `${pct(b.to) - pct(b.from)}%` }}>
             {b.label}
           </div>
         ))}
-        {marker != null && markerLabel && (
-          <div className="absolute -left-2 -translate-y-1/2 rounded-md bg-slate-950 px-1.5 py-0.5 text-[0.7rem] font-bold whitespace-nowrap text-white transition-all duration-300 dark:bg-white dark:text-slate-950" style={{ bottom: `calc(${pct(marker)}% - 0.6em)` }}>
-            ◀ {markerLabel}
-          </div>
-        )}
       </div>
     </div>
   );

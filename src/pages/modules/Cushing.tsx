@@ -92,7 +92,7 @@ function CortisolRhythm() {
         </text>
         <path d={smoothPath(normal)} fill="none" strokeWidth={3} className="stroke-emerald-500" />
         <path d={smoothPath(cushing)} fill="none" strokeWidth={3} className="stroke-rose-500" strokeDasharray="7 4" />
-        <text x={x(9.5)} y={y(0.26)} className="fill-emerald-700 text-[11px] font-bold dark:fill-emerald-300">
+        <text x={x(7.5)} y={y(0.16)} className="fill-emerald-700 text-[11px] font-bold dark:fill-emerald-300">
           healthy
         </text>
         <text x={x(9.5)} y={y(0.77)} className="fill-rose-700 text-[11px] font-bold dark:fill-rose-300">

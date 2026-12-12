@@ -92,7 +92,7 @@ export function PhptTool() {
           <NumberField label="eGFR" value={egfr} onChange={setEgfr} unit="mL/min" />
           <NumberField label="24-h urine calcium" value={uca} onChange={setUca} unit="mg/day" />
           <Toggle label="Vertebral fracture" checked={vfx} onChange={setVfx} />
-          <Toggle label="Stones / nephrocalcinosis" checked={stones} onChange={setStones} />
+          <Toggle label={'Stones / nephro\u00adcalcinosis'} checked={stones} onChange={setStones} />
         </div>
       </Card>
       <div className="space-y-4">

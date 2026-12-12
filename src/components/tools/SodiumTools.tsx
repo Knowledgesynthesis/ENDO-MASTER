@@ -162,7 +162,7 @@ export function FurstTool() {
   const r = uNa != null && uK != null && sNa != null && sNa > 0 ? furstRatio(uNa, uK, sNa) : null;
   return (
     <Card title="Will fluid restriction work? (Furst ratio)">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <NumberField label="Urine Na" value={uNa} onChange={setUNa} unit="mmol/L" />
         <NumberField label="Urine K" value={uK} onChange={setUK} unit="mmol/L" />
         <NumberField label="Serum Na" value={sNa} onChange={setSNa} unit="mmol/L" />
@@ -248,11 +248,11 @@ export function CorrectionTracker() {
           </button>
         ))}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="lg:col-start-1 lg:row-start-1">
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl bg-white dark:bg-slate-950" role="img" aria-label={`Sodium rose ${t.rise} mmol/L by hour ${last.h}; ceiling ${t.ceiling}`}>
             <rect x={x(0)} y={y(b0 + (high ? 6 : 8))} width={x(24) - x(0)} height={y(b0 + 4) - y(b0 + (high ? 6 : 8))} className="fill-emerald-500/15" />
-            <text x={x(12)} y={y(b0 + (high ? 6 : 8)) - 4} textAnchor="middle" className="fill-emerald-700 text-[10px] font-semibold dark:fill-emerald-300">
+            <text x={x(24) - 4} y={y(b0 + 4) - 4} textAnchor="end" className="fill-emerald-700 text-[10px] font-semibold dark:fill-emerald-300">
               24-h goal +4–{high ? 6 : 8}
             </text>
             <path d={`M${x(0)},${y(b0 + day)} H${x(24)} V${y(b0 + two)} H${x(48)}`} fill="none" strokeWidth={2.5} className="stroke-rose-600" />
@@ -284,7 +284,7 @@ export function CorrectionTracker() {
           </svg>
           {t.projected24 != null && <p className="mt-1 text-xs text-slate-500">Dashed line: where Na lands at 24 h if the average rate so far continues (+{fmt(t.projected24, 1)}).</p>}
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="grid grid-cols-2 gap-3">
             <NumberField label="Starting Na" value={base} onChange={setBase} unit="mmol/L" />
             <div className="flex items-end">
@@ -310,6 +310,8 @@ export function CorrectionTracker() {
               + Add measurement
             </button>
           </div>
+        </div>
+        <div className="lg:col-start-1 lg:row-start-2" aria-live="polite">
           <ResultBox tone={s.tone} title={`${s.title}: +${fmt(t.rise, 0)} mmol/L at ${last.h} h (ceiling +${t.ceiling})`}>
             <p>{s.body}</p>
           </ResultBox>

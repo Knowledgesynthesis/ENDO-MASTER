@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, ArrowRight, BookOpen, Search } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader';
-import { Cite, cx } from '../components/ui/primitives';
+import { Cite } from '../components/ui/primitives';
 import { CosyntropinTool, IncidentalomaTool, RecoveryCortisolTool, SteroidTool } from '../components/tools/AdrenalTools';
 import { AcuteHypocalcemiaTool, CaCrTool, CaPthMapTool, CorrectedCaTool, PhptTool } from '../components/tools/CalciumTools';
 import { CrisisTool, PotassiumTool, ResolutionTool } from '../components/tools/DkaTools';
@@ -119,77 +119,56 @@ function ToolIndex({ query, setQuery, missing }: { query: string; setQuery: (v: 
   );
 }
 
-function ToolView({ tool, query, setQuery }: { tool: ToolMeta; query: string; setQuery: (v: string) => void }) {
+function ToolView({ tool }: { tool: ToolMeta }) {
   const Component = COMPONENTS[tool.id];
   const mod = MODULE_BY_ID[tool.module];
-  const list = useMemo(() => TOOLS.filter((t) => matches(t, query) || t.id === tool.id), [query, tool.id]);
+  const navigate = useNavigate();
   const idx = TOOLS.findIndex((t) => t.id === tool.id);
   const prev = TOOLS[idx - 1];
   const next = TOOLS[idx + 1];
   useEffect(() => window.scrollTo({ top: 0 }), []);
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-4 overflow-y-auto pr-1">
-          <Link to="/tools" className="btn-ghost !px-2 text-sm">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> All calculators
-          </Link>
-          <SearchBox value={query} onChange={setQuery} />
-          <nav aria-label="Calculators" className="space-y-4 text-sm">
-            {grouped(list).map(({ mod: m, tools }) => (
-              <div key={m.id}>
-                <div className="mb-1 px-2 text-[0.7rem] font-semibold tracking-wider text-slate-500 uppercase">{m.short}</div>
-                <ul className="space-y-0.5">
-                  {tools.map((t) => (
-                    <li key={t.id}>
-                      <Link
-                        to={`/tools?tool=${t.id}`}
-                        aria-current={t.id === tool.id ? 'page' : undefined}
-                        className={cx(
-                          'block rounded-lg px-2 py-1.5 leading-snug transition-colors',
-                          t.id === tool.id ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-950/60 dark:text-brand-200' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70',
-                        )}
-                      >
-                        {t.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-      </aside>
-
-      <div className="min-w-0">
-        <Link to="/tools" className="btn-ghost mb-3 !px-2 text-sm lg:hidden">
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <Link to="/tools" className="btn-ghost !px-2 text-sm">
           <ArrowLeft className="h-4 w-4" aria-hidden /> All calculators
         </Link>
-        <PageHeader eyebrow={mod.title} title={tool.title} lead={tool.answers} />
-        <div className="-mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <Link to={`${mod.path}#${tool.section}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline dark:text-brand-400">
-            <BookOpen className="h-4 w-4" aria-hidden /> Learn the reasoning: {sectionTitle(tool)}
-          </Link>
-          {tool.refs.length > 0 && <Cite ids={tool.refs} />}
-        </div>
-        <div data-testid="tool-body">
-          <Component />
-        </div>
-        <nav className="mt-10 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-6 dark:border-slate-800" aria-label="Calculator navigation">
-          {prev ? (
-            <Link to={`/tools?tool=${prev.id}`} className="btn-secondary">
-              <ArrowLeft className="h-4 w-4" aria-hidden /> {prev.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link to={`/tools?tool=${next.id}`} className="btn-secondary">
-              {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
-        </nav>
+        <select className="input !w-auto max-w-full text-sm sm:max-w-md" aria-label="Switch calculator" value={tool.id} onChange={(e) => navigate(`/tools?tool=${e.target.value}`)}>
+          {grouped(TOOLS).map(({ mod: m, tools }) => (
+            <optgroup key={m.id} label={m.title}>
+              {tools.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
       </div>
+      <PageHeader eyebrow={mod.title} title={tool.title} lead={tool.answers} />
+      <div className="-mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <Link to={`${mod.path}#${tool.section}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline dark:text-brand-400">
+          <BookOpen className="h-4 w-4" aria-hidden /> Learn the reasoning: {sectionTitle(tool)}
+        </Link>
+        {tool.refs.length > 0 && <Cite ids={tool.refs} />}
+      </div>
+      <div data-testid="tool-body">
+        <Component />
+      </div>
+      <nav className="mt-10 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-6 dark:border-slate-800" aria-label="Calculator navigation">
+        {prev ? (
+          <Link to={`/tools?tool=${prev.id}`} className="btn-secondary">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> {prev.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link to={`/tools?tool=${next.id}`} className="btn-secondary">
+            {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }
@@ -200,5 +179,5 @@ export default function Tools() {
   const id = params.get('tool');
   const tool = id ? TOOL_BY_ID[id as ToolId] : undefined;
   // key: remount the tool (fresh inputs) when switching calculators.
-  return tool ? <ToolView key={tool.id} tool={tool} query={query} setQuery={setQuery} /> : <ToolIndex query={query} setQuery={setQuery} missing={id} />;
+  return tool ? <ToolView key={tool.id} tool={tool} /> : <ToolIndex query={query} setQuery={setQuery} missing={id} />;
 }

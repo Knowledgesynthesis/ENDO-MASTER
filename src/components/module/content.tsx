@@ -117,8 +117,19 @@ export function CompareTable({ columns, rows, caption, quizzable = true }: { col
 
 /* Big-number tiles for thresholds worth memorising. */
 export function KeyNumbers({ items }: { items: { value: ReactNode; label: ReactNode; tone?: Tone }[] }) {
+  // Pick columns that fill whole rows: 4 and 8 as rows of four, 5 as one row on wide screens
+  // (3 + 2 with the last widened below that), 3 as a single row.
+  const n = items.length;
+  const cols =
+    n % 4 === 0
+      ? 'grid-cols-2 sm:grid-cols-4'
+      : n === 5
+        ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 max-lg:[&>:last-child:nth-child(odd)]:col-span-2'
+        : n === 3
+          ? 'grid-cols-1 sm:grid-cols-3'
+          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4';
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className={cx('grid gap-3', cols)}>
       {items.map((it, i) => (
         <div key={i} className={cx('rounded-xl border p-3', TONE_STYLES[it.tone ?? 'neutral'].box)}>
           <div className="text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">{it.value}</div>
