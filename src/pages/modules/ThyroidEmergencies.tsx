@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { RotateCcw, ShieldCheck } from 'lucide-react';
 import { ModuleShell, Section } from '../../components/module/ModuleShell';
 import { CompareTable, FlowArrow, FlowNode, FlowRow, KeyNumbers, Steps } from '../../components/module/content';
-import { BulletList, Callout, Card, Cite, NumberField, ResultBox, Toggle, cx } from '../../components/ui/primitives';
-import { StormScoreTool } from '../../components/tools/ThyroidTools';
+import { BulletList, Callout, Card, Cite, ResultBox, cx } from '../../components/ui/primitives';
+import { MyxoedemaDoseTool, StormScoreTool } from '../../components/tools/ThyroidTools';
 
 /* ------------------------------------------------------------------ */
 /* Storm pipeline: give drugs in order and watch which steps they block */
@@ -163,43 +163,6 @@ function StormPipeline() {
         )}
         {!given.length && <p className="text-sm text-slate-600 dark:text-slate-400">Red steps are still driving the storm. Choose drugs one at a time.</p>}
       </div>
-    </Card>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Myxoedema coma: IV levothyroxine dosing                              */
-/* ------------------------------------------------------------------ */
-
-function MyxoedemaDoseTool() {
-  const [weight, setWeight] = useState<number | null>(60);
-  const [frail, setFrail] = useState(true);
-  const daily = weight != null ? Math.round((1.6 * weight * 0.75) / 5) * 5 : null;
-  return (
-    <Card title="IV levothyroxine for myxoedema coma">
-      <div className="grid grid-cols-2 gap-3">
-        <NumberField label="Weight" value={weight} onChange={setWeight} unit="kg" min={20} max={250} />
-        <div className="flex items-end">
-          <Toggle label="Older, small, coronary disease or arrhythmia" checked={frail} onChange={setFrail} />
-        </div>
-      </div>
-      {daily != null && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Loading dose</div>
-            <div className="text-2xl font-extrabold text-slate-900 tabular-nums dark:text-white">{frail ? '200 µg' : '300–400 µg'}</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400">IV once, after hydrocortisone</div>
-          </div>
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <div className="text-xs font-semibold text-slate-500 uppercase">Then daily IV</div>
-            <div className="text-2xl font-extrabold text-slate-900 tabular-nums dark:text-white">≈ {daily} µg</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400">1.6 µg/kg × 0.75 (IV bioequivalence) until oral intake is reliable</div>
-          </div>
-        </div>
-      )}
-      <p className="mt-3 text-xs text-slate-500">
-        Optional IV liothyronine 5–20 µg, then 2.5–10 µg every 8 h (lower end if older or cardiac). <Cite ids={['ata2014']} />
-      </p>
     </Card>
   );
 }

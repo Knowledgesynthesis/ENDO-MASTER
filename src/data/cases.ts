@@ -433,12 +433,12 @@ export const CASES: ClinicalCase[] = [
         time: 'Day 3',
         narrative: 'Alert, drinking.',
         data: [{ label: 'Calcium', value: '10.4 mg/dL' }],
-        question: 'Calcitonin?',
+        question: 'What now for the calcitonin?',
         options: [
-          { text: 'Stop — tachyphylaxis develops within ~48 h and the antiresorptive is now working', correct: true, feedback: 'Correct.' },
-          { text: 'Continue for 2 weeks', correct: false, feedback: 'Little added effect after 48 h.' },
-          { text: 'Double the dose', correct: false, feedback: 'Tachyphylaxis is not overcome by dose.' },
-          { text: 'Switch to IV calcium', correct: false, feedback: 'Calcium is falling appropriately.' },
+          { text: 'Stop it: tachyphylaxis sets in within about 48 h, and denosumab is now doing the work', correct: true, feedback: 'Correct. Calcitonin acts within hours, but its effect is modest and fades within about 48 h as receptors down-regulate. It was only a bridge until the antiresorptive took effect.' },
+          { text: 'Continue for 2 weeks', correct: false, feedback: 'No added effect after about 48 h, and it means injections every 6–12 h.' },
+          { text: 'Double the dose', correct: false, feedback: 'Tachyphylaxis is receptor down-regulation; more drug does not overcome it.' },
+          { text: 'Stop it and start furosemide to keep calcium falling', correct: false, feedback: 'Loop diuretics add little calcium lowering and risk re-dehydration; use them only for fluid overload after volume repletion.' },
         ],
       },
       {

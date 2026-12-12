@@ -41,3 +41,14 @@ export function masteredFraction(ids: string[], states: Record<string, CardState
   if (!ids.length) return 0;
   return ids.filter((id) => (states[id]?.box ?? 0) >= 3).length / ids.length;
 }
+
+/** Short human label for a delay: "10 min", "3 days". */
+export function humanInterval(ms: number): string {
+  const min = Math.round(ms / 60000);
+  if (min < 60) return `${Math.max(1, min)} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} h`;
+  const d = Math.round(h / 24);
+  if (d < 60) return `${d} day${d === 1 ? '' : 's'}`;
+  return `${Math.round(d / 30)} months`;
+}

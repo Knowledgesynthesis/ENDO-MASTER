@@ -79,7 +79,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Read any TSH/FT4 pair, find the cause of thyrotoxicosis, dose levothyroxine and manage pregnancy.',
     minutes: 30,
     accent: 'amber',
-    refs: ['ata2016', 'ata2014', 'ata2026preg', 'tablet2019', 'trust2017', 'bmj2019', 'eta2018', 'eugogo2021', 'douglas2020', 'tirads2017'],
+    refs: ['ata2016', 'ata2014', 'ata2026preg', 'tablet2019', 'trust2017', 'bmj2019', 'eta2018', 'eugogo2021', 'douglas2020', 'tirads2017', 'favresse2018'],
     sections: [
       { id: 'axis', title: 'The axis in motion' },
       { id: 'tft-map', title: 'Read any TFT pair' },
@@ -176,7 +176,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Hyponatraemia without osmotic demyelination, polyuria with copeptin, apoplexy, checkpoint-inhibitor and prolactin traps.',
     minutes: 30,
     accent: 'cyan',
-    refs: ['spasovski2014', 'verbalis2013', 'salsa2021', 'ayus2025', 'berl2008', 'refardt2023sglt2', 'arima2022', 'timper2015', 'fenske2018', 'refardt2023', 'rajasekaran2011', 'baldeweg2016', 'biagetti2026', 'biagetti2025', 'husebye2022', 'petersenn2023', 'karavitaki2006', 'fleseriu2016'],
+    refs: ['spasovski2014', 'verbalis2013', 'salsa2021', 'ayus2025', 'berl2008', 'refardt2023sglt2', 'kitisin2025', 'feigin2023', 'chauhan2019', 'arima2022', 'timper2015', 'fenske2018', 'refardt2023', 'rajasekaran2011', 'baldeweg2016', 'biagetti2026', 'biagetti2025', 'husebye2022', 'petersenn2023', 'karavitaki2006', 'fleseriu2016'],
     sections: [
       { id: 'hyponatremia', title: 'Hyponatraemia: the approach' },
       { id: 'correction', title: 'Correct it safely' },
@@ -213,7 +213,7 @@ export const MODULES: ModuleMeta[] = [
     blurb: 'Acid–base in four steps, osmolality, and the assay artefacts that fool clinicians.',
     minutes: 15,
     accent: 'slate',
-    refs: ['mehta2008', 'winters1967', 'hillier1999', 'kraut2018', 'kenny2021', 'li2017'],
+    refs: ['mehta2008', 'winters1967', 'hillier1999', 'kraut2018', 'kenny2021', 'li2017', 'favresse2018'],
     sections: [
       { id: 'acidbase', title: 'Acid–base in four steps' },
       { id: 'osm', title: 'Osmolality and the osmolar gap' },

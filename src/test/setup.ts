@@ -20,7 +20,9 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
-if (!window.scrollTo) window.scrollTo = () => {};
+// jsdom ships scrollTo as a "not implemented" stub that logs an error; scrollIntoView is missing.
+window.scrollTo = () => {};
+if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
 if (!('IntersectionObserver' in window)) {
   class IO {
     observe() {}

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Question } from '../../data/types';
+import { optionOrder } from '../../lib/order';
 import { Cite, cx } from '../ui/primitives';
 
 const LETTERS = 'ABCDEFG';
@@ -24,6 +25,9 @@ export function QuestionCard({
   keyboard?: boolean;
 }) {
   const [choice, setChoice] = useState<number | null>(null);
+  // Display position → original option index (stable per question).
+  const order = useMemo(() => optionOrder(question.options.length, question.id), [question.id, question.options.length]);
+  const letter = (original: number) => LETTERS[order.indexOf(original)];
 
   useEffect(() => setChoice(null), [question.id]);
 
@@ -43,7 +47,7 @@ export function QuestionCard({
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= question.options.length) choose(n - 1);
+      if (n >= 1 && n <= question.options.length) choose(order[n - 1]);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -58,7 +62,8 @@ export function QuestionCard({
       )}
       <p className="text-[0.98rem] leading-relaxed font-medium text-slate-900 dark:text-white">{question.stem}</p>
       <ol className="mt-4 space-y-2">
-        {question.options.map((opt, i) => {
+        {order.map((i, pos) => {
+          const opt = question.options[i];
           const isCorrect = i === question.answer;
           const isChosen = i === choice;
           return (
@@ -83,7 +88,7 @@ export function QuestionCard({
                     reveal && isCorrect ? 'bg-emerald-600 text-white' : reveal && isChosen ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
                   )}
                 >
-                  {reveal && isCorrect ? <Check className="h-3.5 w-3.5" /> : reveal && isChosen ? <X className="h-3.5 w-3.5" /> : LETTERS[i]}
+                  {reveal && isCorrect ? <Check className="h-3.5 w-3.5" /> : reveal && isChosen ? <X className="h-3.5 w-3.5" /> : LETTERS[pos]}
                 </span>
                 <span className="text-slate-800 dark:text-slate-100">{opt}</span>
               </button>
@@ -94,11 +99,11 @@ export function QuestionCard({
       {reveal && (
         <div className="animate-fade-up mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
           <p className={cx('font-bold', choice === question.answer ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
-            {choice === question.answer ? 'Correct.' : `Not quite — the answer is ${LETTERS[question.answer]}.`}
+            {choice === question.answer ? 'Correct.' : `Not quite — the answer is ${letter(question.answer)}.`}
           </p>
           {choice !== null && choice !== question.answer && question.why?.[choice] && (
             <p>
-              <span className="font-semibold">Why not {LETTERS[choice]}:</span> {question.why[choice]}
+              <span className="font-semibold">Why not {letter(choice)}:</span> {question.why[choice]}
             </p>
           )}
           <p>{question.explanation}</p>

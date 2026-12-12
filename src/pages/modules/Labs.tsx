@@ -410,6 +410,7 @@ export default function Labs() {
             { value: '9 of 23', label: 'biotin-dependent assays affected (39%)' },
             { value: '5 of 8', label: 'competitive assays falsely high', tone: 'danger' },
             { value: '4 of 15', label: 'sandwich assays falsely low' },
+            { value: '≥ 50%', label: 'of reported thyroid-assay interferences led to misdiagnosis or wrong treatment', tone: 'danger' },
           ]}
         />
         <Steps
@@ -417,7 +418,7 @@ export default function Labs() {
             { title: 'Ask about supplements', body: 'Hair, skin and nail products contain milligram doses of biotin; neurology trials used far more. Stop it and repeat after a washout — ask the laboratory how long its platform needs.', refs: ['li2017'] },
             { title: 'Run it on another platform', body: 'Different antibodies and a different capture system rarely share the same interference.' },
             { title: 'Dilute in series', body: 'A true analyte falls in proportion to the dilution; non-linear recovery points to interference or a hook effect.' },
-            { title: 'Block or precipitate', body: 'Heterophile-blocking tubes for antibody interference; polyethylene glycol precipitation for macroprolactin and macro-TSH.' },
+            { title: 'Block or precipitate', body: 'Heterophile-blocking tubes for antibody interference; polyethylene glycol precipitation for macroprolactin and macro-TSH.', refs: ['favresse2018'] },
             { title: 'Talk to the laboratory', body: 'Give the clinical picture. Treating a number that does not fit the patient is the error to avoid.', tone: 'ok' },
           ]}
         />

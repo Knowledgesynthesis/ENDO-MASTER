@@ -260,10 +260,14 @@ export default function Thyroid() {
 
       <Section id="interference" lead="When TFTs do not fit the patient, suspect the test or a drug before a rare disease.">
         <CompareTable
-          caption="Artefacts and drug effects"
+          caption={
+            <>
+              Artefacts and drug effects <Cite ids={['favresse2018']} />
+            </>
+          }
           columns={['Effect', 'Clue', 'What to do']}
           rows={[
-            { label: 'Biotin (high dose, e.g. 10 mg/day)', cells: ['TSH falsely low, FT4/FT3/TRAb falsely high — mimics Graves', 'Supplement for hair or nails; patient well', 'Stop ≥ 2 days and repeat, or use a non-biotin assay'] },
+            { label: 'Biotin (high dose, e.g. 10 mg/day)', cells: ['TSH falsely low, FT4/FT3/TRAb falsely high — mimics Graves', 'Supplement for hair or nails; patient well', 'Stop it and repeat after a washout (ask the laboratory how long), or use a non-biotin assay'] },
             { label: 'Heterophile antibodies', cells: ['Usually falsely high TSH', 'Discordant with FT4 and the clinical picture', 'Repeat on another platform, blocking tubes, dilution'] },
             { label: 'Macro-TSH', cells: ['Falsely high TSH', 'High TSH, normal FT4, no symptoms', 'PEG precipitation'] },
             { label: 'Heparin (incl. flushes)', cells: ['FT4 falsely high in vitro', 'Inpatient sample', 'Sample before heparin'] },

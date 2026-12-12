@@ -386,7 +386,7 @@ export const QUESTIONS: Question[] = [
     stem: 'A 29-year-old taking biotin 10 mg/day for hair loss has TSH 0.05 mU/L, FT4 3.1 ng/dL and a "positive" TRAb, yet feels well with HR 68. Next step?',
     options: [
       'Start methimazole for Graves disease',
-      'Stop biotin (at least 2 days; longer after very high doses) and repeat, or use an assay without streptavidin–biotin',
+      'Stop biotin and repeat after a washout, or use an assay without streptavidin–biotin',
       'Radioiodine uptake scan',
       'Thyroid ultrasound',
       'Propranolol and recheck in 6 weeks',
@@ -1201,5 +1201,49 @@ export const QUESTIONS: Question[] = [
     answer: 2,
     explanation: 'Cortisol nmol/L = µg/dL × 27.59 → 18 × 27.59 ≈ 497 nmol/L. Glucose mmol/L = mg/dL ÷ 18; calcium mmol/L = mg/dL ÷ 4.',
     refs: ['javorsky2021'],
+  },
+  {
+    id: 'la-8',
+    module: 'labs',
+    stem: 'A well, clinically euthyroid farmer has TSH 38 mU/L with a normal FT4 on two samples. On another laboratory platform TSH is 2.1 mU/L; on serial dilution the original result does not fall in proportion, and after a heterophile-blocking tube it is 2.4 mU/L. Most likely explanation?',
+    options: [
+      'Subclinical hypothyroidism: start levothyroxine',
+      'Heterophile antibodies bridging the two antibodies of the sandwich assay',
+      'Biotin interference from a supplement',
+      'Hook effect from a very high TSH',
+      'Macro-TSH: TSH bound to an autoantibody',
+    ],
+    answer: 1,
+    explanation:
+      'Heterophile (human anti-animal) antibodies can link the capture and detection antibodies of a sandwich immunoassay with no TSH present, giving a falsely high result. The checks are method comparison, serial dilution, blocking reagents and polyethylene glycol precipitation. In reported cases, at least half of thyroid-assay interferences led to misdiagnosis or inappropriate treatment.',
+    why: {
+      0: 'Every check points to an artefact; treating it would give levothyroxine to a euthyroid man.',
+      2: 'Biotin makes sandwich assays such as TSH falsely low, not high.',
+      3: 'The hook effect makes results falsely low at very high concentrations.',
+      4: 'Macro-TSH also gives a high TSH with a normal FT4, but blocking reagents do not remove it; polyethylene glycol precipitation does.',
+    },
+    refs: ['favresse2018'],
+  },
+  {
+    id: 'pi-9',
+    module: 'pituitary',
+    stem: 'An 86-year-old nursing-home resident weighing 50 kg is drowsy after a week of poor intake: Na⁺ 163 mmol/L, no seizures. Which statement about the rate of correction is best supported by current evidence?',
+    options: [
+      'Lower Na⁺ by no more than 10 mmol/L per day; faster correction risks cerebral oedema in adults',
+      'Correct steadily, faster than 0.5 mmol/L/h if needed: adult data show no cerebral oedema and lower mortality',
+      'Start with 0.9% saline, which lowers sodium safely without hypotonic fluid',
+      'Give desmopressin to stop renal water loss before replacing water',
+      'Bring Na⁺ to 140 mmol/L within 6 hours with hypotonic boluses',
+    ],
+    answer: 1,
+    explanation:
+      'The traditional limit of 0.5 mmol/L/h came from children. In adults, cohort studies found no cerebral oedema attributable to faster correction, and a 2025 meta-analysis found lower mortality with faster correction in severe hypernatraemia, without major neurological complications below 1 mmol/L/h. Free-water deficit ≈ 0.45 × 50 × (163/140 − 1) ≈ 3.7 L, plus ongoing losses; recheck Na⁺ every 4–6 h.',
+    why: {
+      0: 'That rule was extrapolated from children and from hyponatraemia; adult data do not support it.',
+      2: '0.9% saline contains 154 mmol/L of sodium, so it barely lowers a sodium of 163. Use it only to treat shock, then switch to hypotonic fluid.',
+      3: 'Desmopressin is for AVP deficiency with ongoing dilute polyuria; this is a water-intake deficit.',
+      4: 'That is about 4 mmol/L/h, far beyond the rates (under 1 mmol/L/h) studied without complications.',
+    },
+    refs: ['kitisin2025', 'feigin2023', 'chauhan2019'],
   },
 ];

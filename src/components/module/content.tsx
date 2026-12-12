@@ -82,13 +82,13 @@ export function CompareTable({ columns, rows, caption, quizzable = true }: { col
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {rows.map((r) => (
-              <tr key={r.label} className="align-top">
+            {rows.map((r, ri) => (
+              <tr key={`${ri}-${r.label}`} className="align-top">
                 <th scope="row" className="px-4 py-2.5 font-semibold text-slate-800 dark:text-slate-100">
                   {r.label}
                 </th>
                 {r.cells.map((cell, ci) => {
-                  const key = `${r.label}-${ci}`;
+                  const key = `${ri}-${ci}`;
                   const hidden = quiz && !shown[key];
                   return (
                     <td key={ci} className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
